@@ -58,6 +58,7 @@ const DEFAULT_COMPANY: CompanyDetails = {
   bitnologyUrl: '',
   appDownloadLink: 'https://padmashalimatrimony.in/app',
   privacyPolicy: '',
+  signatureUrl: '',
 };
 
 const StoreContext = createContext<StoreState | null>(null);
@@ -340,6 +341,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           links.app_download_link || 'https://padmashalimatrimony.in/app'
         ),
         privacyPolicy: String(comp.privacy_policy || legalComp.privacy_policy || ''),
+        signatureUrl: String(comp.digital_signature_url || legalComp.digital_signature_url || ''),
       });
 
       if (userRole === 'BRIDE') {

@@ -112,4 +112,5 @@ export interface CompanyDetails {
   bitnologyUrl: string;
   appDownloadLink: string;
   privacyPolicy: string;
+  signatureUrl: string;
 }

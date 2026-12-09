@@ -454,6 +454,17 @@ export const PaymentPage: React.FC<{
                       </div>
                     </div>
                     <div style={{ width: 145, textAlign: 'center' }}>
+                      {companyInfo.signatureUrl && (
+                        <img
+                          src={
+                            companyInfo.signatureUrl.startsWith('http')
+                              ? companyInfo.signatureUrl
+                              : `${apiClient.baseUrl}${companyInfo.signatureUrl.startsWith('/') ? '' : '/'}${companyInfo.signatureUrl}`
+                          }
+                          alt="Authorized Signatory"
+                          style={{ maxHeight: 44, maxWidth: '100%', objectFit: 'contain', marginBottom: 4 }}
+                        />
+                      )}
                       <div style={{ borderTop: '1px solid #CBD5E1', paddingTop: 4, fontSize: 10.5, color: '#64748B', fontWeight: 600 }}>
                         Authorized Signatory
                       </div>
