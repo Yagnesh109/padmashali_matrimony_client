@@ -3,11 +3,13 @@ import {
   Bell,
   CheckCheck,
   ExternalLink,
+  Globe,
   Mail,
   MapPin,
   Phone,
   Shield,
 } from 'lucide-react';
+import { apiClient } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
 
@@ -290,6 +292,40 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
           alt="Bitnology"
           style={{ height: 28, objectFit: 'contain' }}
         />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 10, justifyContent: 'center' }}>
+          <a
+            href="mailto:bitnology01@gmail.com"
+            title="bitnology01@gmail.com"
+            aria-label="Email Bitnology"
+            style={{
+              color: '#0284C7',
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 4,
+            }}
+          >
+            <Mail size={22} />
+          </a>
+          <a
+            href={company.bitnologyUrl?.trim() || 'https://bitnology.in'}
+            target="_blank"
+            rel="noreferrer"
+            title={company.bitnologyUrl?.trim() || 'https://bitnology.in'}
+            aria-label="Bitnology Website"
+            style={{
+              color: '#0284C7',
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 4,
+            }}
+          >
+            <Globe size={22} />
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -297,12 +333,19 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
 
 export const PrivacyPolicyPage: React.FC = () => {
   const { tr } = useLanguage();
-  const { currentUser } = useStore();
+  const { currentUser, company } = useStore();
 
   const cleanUserName = currentUser?.fullName?.trim() || 'Valued Member';
   const initial = cleanUserName[0].toUpperCase();
+  const browserUrl = `${apiClient.baseUrl}/privacy-policy?user=${encodeURIComponent(cleanUserName)}`;
 
-  const parsedSections: { heading: string | null; lines: string[] }[] = [
+  const rawPolicy = (company.privacyPolicy || '').trim();
+  const sanitizedPolicy =
+    company.companyName && company.companyName !== 'Padmashali Matrimony'
+      ? rawPolicy.replaceAll(company.companyName, 'Padmashali Matrimony')
+      : rawPolicy;
+
+  const fallbackSections: { heading: string | null; lines: string[] }[] = [
     {
       heading: '1. Information We Collect',
       lines: [
@@ -323,6 +366,26 @@ export const PrivacyPolicyPage: React.FC = () => {
     },
   ];
 
+  const parsedSections: { heading: string | null; lines: string[] }[] = sanitizedPolicy
+    ? sanitizedPolicy
+        .split('\n\n')
+        .map((b) => b.trim())
+        .filter(Boolean)
+        .map((block) => {
+          const lines = block
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+          if (lines.length === 0) return null;
+          if (lines[0].startsWith('Privacy Policy') && lines.length === 1) return null;
+          const isNumbered = /^\d+\.\s+/.test(lines[0]) && lines.length > 1;
+          return isNumbered
+            ? { heading: lines[0], lines: lines.slice(1) }
+            : { heading: null, lines };
+        })
+        .filter((s): s is { heading: string | null; lines: string[] } => s !== null)
+    : fallbackSections;
+
   return (
     <div
       style={{
@@ -339,31 +402,49 @@ export const PrivacyPolicyPage: React.FC = () => {
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          justifyContent: 'space-between',
           padding: '14px 20px',
           borderBottom: '1px solid #DADCE0',
           background: '#FFFFFF',
         }}
       >
-        <span
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span
+            style={{
+              width: 9,
+              height: 9,
+              borderRadius: '50%',
+              background: '#1A73E8',
+              display: 'inline-block',
+            }}
+          />
+          <span
+            style={{
+              fontSize: 17,
+              fontWeight: 600,
+              color: '#202124',
+              letterSpacing: -0.2,
+            }}
+          >
+            Padmashali Matrimony
+          </span>
+        </div>
+        <a
+          href={browserUrl}
+          target="_blank"
+          rel="noreferrer"
+          title={tr('Open in Browser')}
+          aria-label={tr('Open in Browser')}
           style={{
-            width: 9,
-            height: 9,
-            borderRadius: '50%',
-            background: '#1A73E8',
-            display: 'inline-block',
-          }}
-        />
-        <span
-          style={{
-            fontSize: 17,
-            fontWeight: 600,
-            color: '#202124',
-            letterSpacing: -0.2,
+            color: '#1A73E8',
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: 4,
+            textDecoration: 'none',
           }}
         >
-          Padmashali Matrimony
-        </span>
+          <ExternalLink size={18} />
+        </a>
       </div>
 
       {/* Google-style Hero Header */}

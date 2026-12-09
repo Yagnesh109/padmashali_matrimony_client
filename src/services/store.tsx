@@ -55,8 +55,9 @@ const DEFAULT_COMPANY: CompanyDetails = {
   address: '',
   email: '',
   upiId: '',
-  bitnologyUrl: 'https://bitnology.in',
+  bitnologyUrl: '',
   appDownloadLink: 'https://padmashalimatrimony.in/app',
+  privacyPolicy: '',
 };
 
 const StoreContext = createContext<StoreState | null>(null);
@@ -222,7 +223,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setLastError(null);
 
     try {
-      const [meRes, subsRes, paysRes, notifsRes, legalRes, roleRes1, roleRes2] =
+      const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2] =
         await Promise.all([
           apiClient.get<Record<string, unknown>>('/api/profiles/me'),
           apiClient.get<Record<string, unknown>[]>('/api/subscriptions/me'),
@@ -230,6 +231,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           apiClient.get<Record<string, unknown>[]>('/api/notifications', {
             limit: 50,
           }),
+          apiClient.get<Record<string, unknown>>('/api/company-details').catch(() => ({} as Record<string, unknown>)),
           apiClient.getPublicLegal().catch(() => ({} as Record<string, unknown>)),
           userRole === 'BRIDE'
             ? apiClient.get<Record<string, unknown>[]>('/api/bride/grooms', {
@@ -323,19 +325,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         }))
       );
 
-      // Company / legal details
-      const comp = (legalRes.company as Record<string, unknown> | undefined) || {};
+      // Company / legal details (prefer /api/company-details like matrimony-client)
+      const legalComp = (legalRes.company as Record<string, unknown> | undefined) || {};
+      const comp = Object.keys(compRes).length > 0 ? compRes : legalComp;
       const links = (legalRes.app_links as Record<string, unknown> | undefined) || {};
       setCompany({
-        companyName: String(comp.company_name || 'Padmashali Matrimony'),
-        phone: String(comp.contact_phone || ''),
-        address: String(comp.address || ''),
-        email: String(comp.contact_email || ''),
-        upiId: String(comp.upi_id || ''),
-        bitnologyUrl: String(links.bitnology_website_url || 'https://bitnology.in'),
+        companyName: String(comp.company_name || legalComp.company_name || 'Padmashali Matrimony'),
+        phone: String(comp.contact_phone || legalComp.contact_phone || ''),
+        address: String(comp.address || legalComp.address || ''),
+        email: String(comp.contact_email || legalComp.contact_email || ''),
+        upiId: String(comp.upi_id || legalComp.upi_id || ''),
+        bitnologyUrl: String(comp.bitnology_website_url || legalComp.bitnology_website_url || links.bitnology_website_url || ''),
         appDownloadLink: String(
           links.app_download_link || 'https://padmashalimatrimony.in/app'
         ),
+        privacyPolicy: String(comp.privacy_policy || legalComp.privacy_policy || ''),
       });
 
       if (userRole === 'BRIDE') {

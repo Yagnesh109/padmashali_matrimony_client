@@ -12,6 +12,7 @@ import {
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
 import { ConfirmModal, FullScreenGalleryModal } from '../components/Common';
+import { ImageCropModal } from '../components/ImageCropModal';
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
@@ -93,6 +94,11 @@ export const MyProfilePage: React.FC<{
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploadTarget, setUploadTarget] = useState<{ mode: 'upload' | 'replace'; index: number } | null>(null);
   const [pendingBiodata, setPendingBiodata] = useState<{ file: File; index: number | null } | null>(null);
+  const [pendingCrop, setPendingCrop] = useState<{
+    file: File;
+    mode: 'upload' | 'replace';
+    index: number;
+  } | null>(null);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [gallery, setGallery] = useState<{ images: string[]; index: number; title: string } | null>(null);
@@ -187,22 +193,34 @@ export const MyProfilePage: React.FC<{
       return;
     }
 
-    // Slot 0 (Biodata) always asks confirmation modal before saving
-    if (uploadTarget.index === 0) {
+    // Open crop modal for all photos (including Biodata)
+    setPendingCrop({
+      file,
+      mode: uploadTarget.mode,
+      index: uploadTarget.index,
+    });
+  };
+
+  const handleConfirmCrop = async (croppedFile: File) => {
+    if (!pendingCrop || busy) return;
+    const target = pendingCrop;
+    setPendingCrop(null);
+
+    if (target.index === 0) {
       setPendingBiodata({
-        file,
-        index: uploadTarget.mode === 'replace' ? 0 : null,
+        file: croppedFile,
+        index: target.mode === 'replace' ? 0 : null,
       });
       return;
     }
 
     setBusy(true);
     try {
-      if (uploadTarget.mode === 'replace') {
-        await replacePhoto(uploadTarget.index, file, file.name);
+      if (target.mode === 'replace') {
+        await replacePhoto(target.index, croppedFile, croppedFile.name);
         onToast('Photo replaced successfully.');
       } else {
-        await uploadPhoto(file, file.name);
+        await uploadPhoto(croppedFile, croppedFile.name);
         onToast('Photo uploaded successfully.');
       }
     } catch (err) {
@@ -808,7 +826,7 @@ export const MyProfilePage: React.FC<{
                     display: 'block',
                   }}
                 />
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', fontSize: 11.5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 4, padding: '6px 8px', fontSize: 11.5 }}>
                   <button
                     type="button"
                     disabled={isPrimary || busy}
@@ -965,6 +983,16 @@ export const MyProfilePage: React.FC<{
           )}
         </div>
       </div>
+
+      {pendingCrop && (
+        <ImageCropModal
+          file={pendingCrop.file}
+          title={tr('Crop Photo')}
+          busy={busy}
+          onCancel={() => setPendingCrop(null)}
+          onConfirm={handleConfirmCrop}
+        />
+      )}
 
       {gallery && (
         <FullScreenGalleryModal

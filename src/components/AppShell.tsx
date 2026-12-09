@@ -65,7 +65,7 @@ export const AppShell: React.FC<{
           className="topbar-inner"
           style={{ maxWidth: '100%', height: 56, padding: '0 14px' }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, overflow: 'hidden' }}>
             <button
               type="button"
               aria-label="Menu"
@@ -73,6 +73,7 @@ export const AppShell: React.FC<{
               style={{
                 width: 36,
                 height: 36,
+                flexShrink: 0,
                 borderRadius: 10,
                 border: 0,
                 background: 'transparent',
@@ -87,13 +88,20 @@ export const AppShell: React.FC<{
             </button>
             <span
               className="font-display"
-              style={{ fontWeight: 700, fontSize: 18, color: '#0C4A6E' }}
+              style={{
+                fontWeight: 700,
+                fontSize: 14,
+                color: '#0C4A6E',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
             >
               Hello {currentUser?.fullName || 'User'}
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             <button
               type="button"
               title={tr('Refresh')}

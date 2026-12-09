@@ -111,4 +111,5 @@ export interface CompanyDetails {
   upiId: string;
   bitnologyUrl: string;
   appDownloadLink: string;
+  privacyPolicy: string;
 }
