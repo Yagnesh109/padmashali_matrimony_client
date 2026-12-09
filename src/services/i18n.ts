@@ -5,7 +5,9 @@ export type LangCode = 'en' | 'mr';
 const LANG_KEY = 'client_web_language';
 
 const MR_DICT: Record<string, string> = {
+  // Common & Navigation
   'Padmashali Matrimony': 'पद्मशाली मॅट्रिमोनी',
+  'Hello': 'नमस्कार',
   'Dashboard': 'डॅशबोर्ड',
   'Your Profile': 'तुमची प्रोफाइल',
   'My Profile': 'माझी प्रोफाइल',
@@ -14,7 +16,10 @@ const MR_DICT: Record<string, string> = {
   'Info': 'माहिती',
   'Language': 'भाषा',
   'Change Language?': 'भाषा बदलायची का?',
+  'Are you sure you want to change the app language to':
+    'तुम्हाला खरोखर अॅपची भाषा यावर बदलायची आहे का:',
   'Select Language': 'भाषा निवडा',
+  'Choose App Language': 'अॅपची भाषा निवडा',
   'English': 'English',
   'Marathi': 'मराठी',
   'Logout': 'लॉगआउट',
@@ -25,6 +30,11 @@ const MR_DICT: Record<string, string> = {
   'OK': 'ठीक आहे',
   'Retry': 'पुन्हा प्रयत्न करा',
   'Back': 'मागे',
+  'Refresh': 'रिफ्रेश करा',
+  'Load More': 'अधिक पहा',
+  'Loading...': 'लोड होत आहे...',
+  'Page': 'पान',
+  'of': 'पैकी',
   'Active': 'सक्रिय',
   'Expired': 'कालबाह्य',
   'Expiring Soon': 'लवकरच संपत आहे',
@@ -37,27 +47,75 @@ const MR_DICT: Record<string, string> = {
   'Refunded': 'परत केलेले',
   'Bride': 'वधू',
   'Groom': 'वर',
+
+  // Login & Consent
   'Username': 'युजरनेम',
+  'Phone Number': 'फोन नंबर',
   'Password': 'पासवर्ड',
+  'DD-MM-YYYY': 'दिनांक-महिना-वर्ष',
   'Continue': 'पुढे जा',
+  'Need access? Contact support.': 'मदतीसाठी संपर्क साधा.',
+  'Please enter both username and password.':
+    'कृपया युजरनेम आणि पासवर्ड दोन्ही टाका.',
+  'Unable to reach server. Check your network or server URL.':
+    'सर्व्हरशी संपर्क होऊ शकला नाही. नेटवर्क किंवा सर्व्हर URL तपासा.',
+  'Accept & Continue': 'स्वीकारा आणि पुढे जा',
+  'Decline & Logout': 'नाकारा आणि लॉगआउट करा',
+
+  // Logout Confirmation
   'Confirm Logout': 'लॉगआउटची पुष्टी करा',
   'Are you sure you want to logout from your account?':
     'तुम्हाला खरोखर तुमच्या खात्यातून लॉगआउट करायचे आहे का?',
+
+  // Dashboard & Requests
+  "Admin suggested Bride's": 'ऍडमिनने सुचवलेल्या वधू',
+  'Your connected with': 'तुमचे जोडलेले संबंध',
+  'No pending bride requests.': 'कोणत्याही प्रलंबित वधू विनंत्या नाहीत.',
+  'No groom profiles added yet.': 'अजून कोणतीही वर प्रोफाइल जोडलेली नाही.',
+  'No pending requests sent.': 'पाठवलेल्या कोणत्याही प्रलंबित विनंत्या नाहीत.',
+  'No accepted requests yet.': 'अजून कोणत्याही स्वीकृत विनंत्या नाहीत.',
+  'No pending requests yet.': 'अजून कोणत्याही प्रलंबित विनंत्या नाहीत.',
+  'Added': 'जोडलेले',
+  'All Profiles': 'सर्व प्रोफाइल्स',
   'Available Grooms': 'उपलब्ध वर',
   'Requested Grooms': 'विनंती केलेले वर',
   'Pending Requests': 'प्रलंबित विनंत्या',
   'Accepted Connections': 'स्वीकृत संबंध',
+  'No accepted connections yet.': 'अजून कोणतेही स्वीकृत संबंध नाहीत.',
+  'No accepted profiles yet.': 'अजून कोणतीही स्वीकृत प्रोफाइल नाही.',
+  'No pending requests.': 'कोणत्याही प्रलंबित विनंत्या नाहीत.',
+  'No profiles available right now.': 'सध्या कोणतीही प्रोफाइल उपलब्ध नाही.',
   'Waiting for admin approval': 'अॅडमिनच्या मंजुरीची प्रतीक्षा आहे',
   'Search by name, city, occupation...': 'नाव, शहर, व्यवसायानुसार शोधा...',
+  'Send Request': 'विनंती पाठवा',
   'Send Match Request': 'लग्नाची विनंती पाठवा',
   'Send Match Request?': 'लग्नाची विनंती पाठवायची का?',
+  'Request Sent': 'विनंती पाठवली',
+  'Sending...': 'पाठवत आहे...',
   'Accept': 'स्वीकारा',
   'Reject': 'नाकारा',
   'Accept Request?': 'विनंती स्वीकारायची का?',
   'Reject Request?': 'विनंती नाकारायची का?',
+  'View Profile': 'प्रोफाइल पहा',
+  'Unable to load data': 'डेटा लोड होऊ शकला नाही',
+  'Your Subscription is Expired': 'तुमची सदस्यता कालबाह्य झाली आहे',
+  'Please renew your subscription to view full details and send requests.':
+    'संपूर्ण माहिती पाहण्यासाठी आणि विनंती पाठवण्यासाठी कृपया सदस्यता नूतनीकरण करा.',
+
+  // Notifications
   'Notifications': 'सूचना',
   'Mark all read': 'सर्व वाचलेले करा',
   'No notifications yet.': 'अजून कोणत्याही सूचना नाहीत.',
+
+  // Profile, Edit Profile & Detail Sections
+  'Locked Details': 'लॉक केलेली माहिती',
+  'Basic Details': 'मूलभूत माहिती',
+  'Community Details': 'समुदाय माहिती',
+  'Horoscope & Astro': 'कुंडली आणि ज्योतिष',
+  'Education & Career': 'शिक्षण आणि करिअर',
+  'Family Details': 'कुटुंबाची माहिती',
+  'Lifestyle & Location': 'जीवनशैली आणि पत्ता',
+  'Contact & Address': 'संपर्क आणि पत्ता',
   '1. Basic Details': '१. मूलभूत माहिती',
   '2. Community': '२. समुदाय माहिती',
   '3. Horoscope': '३. कुंडली आणि ज्योतिष',
@@ -66,35 +124,118 @@ const MR_DICT: Record<string, string> = {
   '6. Contact & Address': '६. संपर्क आणि पत्ता',
   '7. Social Profiles': '७. सोशल मीडिया',
   'Connection Status': 'संबंध स्थिती',
-  'Biodata': 'बायोडेटा',
-  'Biodata Document': 'बायोडेटा दस्तऐवज',
+  'Name': 'नाव',
+  'Full Name': 'पूर्ण नाव',
+  'Gender': 'लिंग',
+  'Date of Birth': 'जन्मतारीख',
+  'Age': 'वय',
+  'Height': 'उंची',
+  'Height (Feet)': 'उंची (फूट)',
+  'Height (Inches)': 'उंची (इंच)',
+  'Weight': 'वजन',
+  'Marital Status': 'वैवाहिक स्थिती',
+  'Never Married': 'अविवाहित',
+  'Divorced': 'घटस्फोटित',
+  'Widowed': 'विधवा / विधुर',
+  'Awaiting divorce': 'घटस्फोटाची प्रतीक्षा',
+  'Mother Tongue': 'मातृभाषा',
+  'Enter Mother Tongue': 'मातृभाषा प्रविष्ट करा',
+  'Known Languages': 'अवगत भाषा',
+  'Religion': 'धर्म',
+  'Caste': 'जात',
+  'Gotra': 'गोत्र',
+  'Time of Birth': 'जन्म वेळ',
+  'Place of Birth': 'जन्म ठिकाण',
+  'Rashi': 'राशी',
+  'Nakshatra': 'नक्षत्र',
+  'Pada': 'चरण',
+  'Manglik': 'मांगलिक',
+  'Graha Details': 'ग्रह माहिती',
+  'Qualification': 'शिक्षण',
+  'Institution': 'संस्था / महाविद्यालय',
+  'Occupation': 'व्यवसाय',
+  'Company': 'कंपनी / व्यवसाय',
+  'Work Location': 'कामाचे ठिकाण',
+  'Annual Income': 'वार्षिक उत्पन्न',
+  'Annual Income (INR)': 'वार्षिक उत्पन्न (रुपये)',
+  'Father': 'वडील',
+  'Mother': 'आई',
+  'Brothers': 'भाऊ',
+  'Brother Details': 'भावाची माहिती',
+  'Sisters': 'बहिणी',
+  'Sister Details': 'बहिणीची माहिती',
+  'City': 'शहर',
+  'State': 'राज्य',
+  'Country': 'देश',
+  'Mobile Number': 'मोबाईल नंबर',
+  'WhatsApp Number': 'व्हॉट्सअॅप नंबर',
+  'Email': 'ईमेल',
+  'Address': 'पत्ता',
+  'Instagram Profile Link': 'इंस्टाग्राम प्रोफाइल लिंक',
+  'Facebook Profile Link': 'फेसबुक प्रोफाइल लिंक',
+  'No social profiles added.': 'कोणतेही सोशल प्रोफाइल जोडलेले नाही.',
+  'Biodata': 'बायोडाटा',
+  'Biodata Document': 'बायोडाटा दस्तऐवज',
+  'Tap to view full screen': 'पूर्ण स्क्रीनवर पाहण्यासाठी टॅप करा',
+  'Upload your biodata card image': 'तुमच्या बायोडाटा कार्डचा फोटो अपलोड करा',
   'Photos': 'फोटो',
+  'My Photo Gallery': 'माझी फोटो गॅलरी',
+  'Profile Image': 'प्रोफाइल फोटो',
+  'Personal Image': 'वैयक्तिक फोटो',
+  'Add Photo': 'फोटो जोडा',
   'Upload Photo': 'फोटो अपलोड करा',
+  'Crop Photo': 'फोटो क्रॉप करा',
+  'Crop Image': 'फोटो क्रॉप करा',
   'Replace': 'बदला',
   'Upload': 'अपलोड करा',
   'Set Primary': 'मुख्य करा',
   'Primary': 'मुख्य',
   'Delete': 'हटवा',
-  'Subscription': 'सदस्यता',
-  'Payment History': 'पेमेंट इतिहास',
-  'Download Digital Bill': 'डिजिटल बिल डाउनलोड करा',
-  'Payment is completed, digital bill is pending':
-    'पेमेंट पूर्ण झाले आहे, डिजिटल बिल प्रलंबित आहे',
-  'Privacy Policy': 'गोपनीयता धोरण',
-  'Terms & Conditions': 'अटी व शर्ती',
+  'Delete Photo?': 'फोटो हटवायचा का?',
+  'Are you sure you want to delete this photo?':
+    'तुम्हाला हा फोटो कायमचा हटवायचा आहे का?',
+  'Edit': 'संपादित करा',
+  'Edit Profile': 'प्रोफाइल संपादित करा',
+  'Save Changes': 'बदल जतन करा',
+  'Saving...': 'जतन होत आहे...',
+  'Save Biodata Changes?': 'बायोडाटा बदल जतन करायचे का?',
   'yrs': 'वर्षे',
+
+  // Payment & Digital Bill
+  'Subscription': 'सदस्यता',
   'Membership Plan': 'सदस्यत्व योजना',
   '6-Month Standard': '६-महिन्यांची मानक योजना',
   'days remaining': 'दिवस शिल्लक',
+  'Subscription Summary': 'सदस्यता सारांश',
+  'Subscription Status': 'सदस्यता स्थिती',
+  'Start Date': 'सुरुवात तारीख',
+  'Expiry Date': 'समाप्ती तारीख',
+  'Days Remaining': 'उरलेले दिवस',
+  'Payment History': 'पेमेंट इतिहास',
   'Payment history': 'पेमेंट इतिहास',
+  'Download Digital Bill': 'डिजिटल बिल डाउनलोड करा',
+  'Download PDF': 'PDF डाउनलोड करा',
+  'Downloading...': 'डाउनलोड होत आहे...',
   'View Bill': 'बिल पहा',
+  'View & Download Digital Bill': 'डिजिटल बिल पहा आणि डाउनलोड करा',
   'No payments recorded yet.': 'अद्याप कोणतेही पेमेंट नोंदवलेले नाही.',
   'Payment is completed. Digital bill is available.':
     'पेमेंट पूर्ण झाले आहे. डिजिटल बिल उपलब्ध आहे.',
   'Payment is completed. Digital bill is not available.':
     'पेमेंट पूर्ण झाले आहे. डिजिटल बिल उपलब्ध नाही.',
+  'Payment is completed, digital bill is pending':
+    'पेमेंट पूर्ण झाले आहे, डिजिटल बिल प्रलंबित आहे',
   'Payments are recorded offline by Admin. Digital bills are available above.':
     'पेमेंट प्रशासकाद्वारे ऑफलाइन नोंदवले जातात. डिजिटल बिले वर उपलब्ध आहेत.',
+
+  // Info & Privacy
+  'About Padmashali Matrimony': 'पद्मशाली मॅट्रिमोनीबद्दल',
+  'Contact & Support': 'संपर्क आणि मदत',
+  'Phone': 'फोन',
+  'Made with': 'निर्मिती',
+  'Privacy Policy': 'गोपनीयता धोरण',
+  'Terms & Conditions': 'अटी व शर्ती',
+  'Open in Browser': 'ब्राउझरमध्ये उघडा',
 };
 
 let currentLang: LangCode =
@@ -128,13 +269,19 @@ export function useLanguage(): {
   setLang: (code: LangCode) => void;
   tr: (text: string) => string;
 } {
-  const [lang, setState] = useState<LangCode>(currentLang);
+  const [lang, setLangState] = useState<LangCode>(currentLang);
+
   useEffect(() => {
-    const cb = () => setState(currentLang);
-    listeners.add(cb);
+    const onUpdate = () => setLangState(currentLang);
+    listeners.add(onUpdate);
     return () => {
-      listeners.delete(cb);
+      listeners.delete(onUpdate);
     };
   }, []);
-  return { lang, setLang: setLanguage, tr };
+
+  return {
+    lang,
+    setLang: setLanguage,
+    tr,
+  };
 }

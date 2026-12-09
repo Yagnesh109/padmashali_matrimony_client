@@ -641,7 +641,7 @@ export const MyProfilePage: React.FC<{
         </div>
         <button type="button" className="btn btn-primary" onClick={openEdit}>
           <Edit3 size={16} />
-          <span>Edit Profile</span>
+          <span>{tr('Edit Profile')}</span>
         </button>
       </div>
 
@@ -690,7 +690,7 @@ export const MyProfilePage: React.FC<{
           <div>
             <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Biodata Document')}</div>
             <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
-              {hasBiodata ? 'Tap to view full screen' : 'Upload your biodata card image'}
+              {hasBiodata ? tr('Tap to view full screen') : tr('Upload your biodata card image')}
             </div>
           </div>
         </div>
@@ -700,7 +700,7 @@ export const MyProfilePage: React.FC<{
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontWeight: 700, fontSize: 16, color: '#0F172A' }}>
-            My Photo Gallery ({personalPhotos.length}/3)
+            {tr('My Photo Gallery')} ({personalPhotos.length}/3)
           </span>
           {p.photos.length < 4 && (
             <button
@@ -979,7 +979,7 @@ export const MyProfilePage: React.FC<{
               )}
             </div>
           ) : (
-            <div style={{ fontSize: 13.5, color: '#64748B' }}>No social profiles added.</div>
+            <div style={{ fontSize: 13.5, color: '#64748B' }}>{tr('No social profiles added.')}</div>
           )}
         </div>
       </div>

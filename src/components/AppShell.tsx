@@ -97,7 +97,7 @@ export const AppShell: React.FC<{
                 textOverflow: 'ellipsis',
               }}
             >
-              Hello {currentUser?.fullName || 'User'}
+              {tr('Hello')} {currentUser?.fullName || 'User'}
             </span>
           </div>
 
@@ -375,9 +375,9 @@ export const AppShell: React.FC<{
 
       <ConfirmModal
         open={confirmLogout}
-        title="Confirm Logout"
-        message="Are you sure you want to logout from your account?"
-        confirmLabel="Logout"
+        title={tr('Confirm Logout')}
+        message={tr('Are you sure you want to logout from your account?')}
+        confirmLabel={tr('Logout')}
         danger
         onConfirm={() => {
           setConfirmLogout(false);

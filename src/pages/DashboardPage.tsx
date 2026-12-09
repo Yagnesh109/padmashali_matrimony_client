@@ -13,6 +13,7 @@ const PaginatedGrid: React.FC<{
   onSelect: (p: ProfileModel) => void;
   extraFooter?: React.ReactNode;
 }> = ({ items, emptyMessage, onSelect, extraFooter }) => {
+  const { tr } = useLanguage();
   const [page, setPage] = useState(0);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ const PaginatedGrid: React.FC<{
             <ChevronLeft size={16} />
           </button>
           <span style={{ fontSize: 13.5, fontWeight: 600, color: '#334155' }}>
-            Page {safePage + 1} of {totalPages}
+            {tr('Page')} {safePage + 1} {tr('of')} {totalPages}
           </span>
           <button
             type="button"
@@ -327,8 +328,8 @@ export const DashboardPage: React.FC<{
                 )}
                 emptyMessage={
                   brideTab === 'accepted'
-                    ? 'No accepted requests yet.'
-                    : 'No pending requests yet.'
+                    ? tr('No accepted requests yet.')
+                    : tr('No pending requests yet.')
                 }
                 onSelect={onSelectProfile}
               />
