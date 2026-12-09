@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Eye, EyeOff, Lock, User } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Calendar, Eye, EyeOff, User } from 'lucide-react';
 import { apiClient, ApiException } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
 import type { UserRole } from '../types/models';
@@ -7,12 +7,22 @@ import type { UserRole } from '../types/models';
 export const LoginPage: React.FC<{
   onSuccess: (role: UserRole, requiresConsent: boolean) => void;
 }> = ({ onSuccess }) => {
-  const { lang, setLang, tr } = useLanguage();
+  const { tr } = useLanguage();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDatePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    if (!val) return;
+    const [yyyy, mm, dd] = val.split('-');
+    if (dd && mm && yyyy) {
+      setPassword(`${dd}-${mm}-${yyyy}`);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,25 +93,7 @@ export const LoginPage: React.FC<{
             alignItems: 'center',
           }}
         >
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{
-                padding: '5px 10px',
-                fontSize: 12,
-                borderRadius: 999,
-                background: 'rgba(255,255,255,0.85)',
-                color: '#1B2778',
-                borderColor: '#DCE3F4',
-              }}
-              onClick={() => setLang(lang === 'en' ? 'mr' : 'en')}
-            >
-              {lang === 'en' ? 'मराठी' : 'English'}
-            </button>
-          </div>
-
-          <div style={{ height: 126 }} />
+          <div style={{ height: 154 }} />
 
           <h1
             style={{
@@ -161,29 +153,85 @@ export const LoginPage: React.FC<{
               </div>
 
               <div style={{ position: 'relative' }}>
-                <Lock
+                <Calendar
                   size={19}
                   color="#1B2778"
                   style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
                 />
                 <input
                   type={showPass ? 'text' : 'password'}
+                  inputMode="numeric"
+                  maxLength={10}
                   className="input-field"
                   style={{
                     paddingLeft: 42,
-                    paddingRight: 42,
+                    paddingRight: 78,
                     borderRadius: 14,
                     borderColor: '#DCE3F4',
                     background: '#FFFFFF',
                   }}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+                    let formatted = digits;
+                    if (digits.length > 4) {
+                      formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+                    } else if (digits.length > 2) {
+                      formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+                    }
+                    setPassword(formatted);
+                  }}
                   placeholder={tr('DD-MM-YYYY')}
                   autoComplete="current-password"
                 />
+                <input
+                  ref={dateInputRef}
+                  type="date"
+                  onChange={handleDatePick}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    right: 42,
+                    top: '50%',
+                    width: 1,
+                    height: 1,
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const input = dateInputRef.current;
+                    if (!input) return;
+                    if (typeof input.showPicker === 'function') {
+                      input.showPicker();
+                    } else {
+                      input.click();
+                    }
+                  }}
+                  aria-label="Pick date"
+                  style={{
+                    position: 'absolute',
+                    right: 40,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 0,
+                    cursor: 'pointer',
+                    color: '#1B2778',
+                    padding: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Calendar size={18} />
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
+                  aria-label={showPass ? 'Hide date of birth' : 'Show date of birth'}
                   style={{
                     position: 'absolute',
                     right: 10,
@@ -194,6 +242,8 @@ export const LoginPage: React.FC<{
                     cursor: 'pointer',
                     color: '#1B2778',
                     padding: 4,
+                    display: 'flex',
+                    alignItems: 'center',
                   }}
                 >
                   {showPass ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -229,32 +279,12 @@ export const LoginPage: React.FC<{
                   background: '#1B2778',
                   color: '#FFFFFF',
                   marginTop: 4,
+                  boxShadow: '0 3px 0 #F59E0B',
                 }}
               >
                 {loading ? '...' : tr('Continue')}
               </button>
             </form>
-
-            <div
-              style={{
-                marginTop: 20,
-                paddingTop: 14,
-                borderTop: '1px dashed #CBD5E1',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                fontSize: 12,
-                color: '#64748B',
-              }}
-            >
-              <img
-                src="/images/bitnology_logo.png"
-                alt="Bitnology"
-                style={{ width: 18, height: 18, objectFit: 'contain' }}
-              />
-              <span>Made with Bitnology Solutions</span>
-            </div>
           </div>
 
           <p

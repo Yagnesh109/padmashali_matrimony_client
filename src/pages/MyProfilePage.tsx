@@ -3,6 +3,7 @@ import {
   Edit3,
   ExternalLink,
   FileText,
+  Lock,
   Star,
   Trash2,
   Upload,
@@ -288,13 +289,45 @@ export const MyProfilePage: React.FC<{
   };
 
   if (editing) {
+    const labelStyle: React.CSSProperties = {
+      display: 'block',
+      fontSize: 12,
+      fontWeight: 600,
+      color: '#475569',
+      marginBottom: 4,
+    };
+
+    const lockedField = (label: string, value: string) => (
+      <div
+        key={label}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          padding: '10px 12px',
+          borderRadius: 12,
+          background: '#F8FAFC',
+          border: '1px solid #E2E8F0',
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>{tr(label)}</div>
+          <div style={{ fontSize: 14, color: '#0F172A', fontWeight: 600, marginTop: 2 }}>
+            {value.trim() || '—'}
+          </div>
+        </div>
+        <Lock size={15} color="#94A3B8" />
+      </div>
+    );
+
     return (
       <form
         onSubmit={handleSaveEdit}
         style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, fontSize: 20, color: '#0C4A6E' }}>Edit My Profile</h2>
+          <h2 style={{ margin: 0, fontSize: 20, color: '#0C4A6E' }}>{tr('Edit Profile')}</h2>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="btn btn-outline" onClick={() => setEditing(false)}>
               {tr('Cancel')}
@@ -305,17 +338,29 @@ export const MyProfilePage: React.FC<{
           </div>
         </div>
 
+        {/* Locked Details */}
+        <div className="card" style={{ padding: 18, display: 'grid', gap: 10 }}>
+          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('Locked Details')}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            {lockedField('Name', p.fullName)}
+            {lockedField('Date of Birth', p.dob ? `${p.dob} (${p.age} yrs)` : `${p.age} yrs`)}
+            {lockedField('Mobile Number', p.phone)}
+            {lockedField('WhatsApp Number', p.whatsappNumber)}
+          </div>
+        </div>
+
+        {/* 1. Basic Details */}
         <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
           <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('1. Basic Details')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600 }}>Height (Feet)</label>
+              <label style={labelStyle}>{tr('Height (Feet)')}</label>
               <select className="input-field" value={feet} onChange={(e) => setFeet(Number(e.target.value))}>
-                {[4, 5, 6, 7].map((f) => <option key={f} value={f}>{f} ft</option>)}
+                {[3, 4, 5, 6, 7, 8].map((f) => <option key={f} value={f}>{f} ft</option>)}
               </select>
             </div>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600 }}>Height (Inches)</label>
+              <label style={labelStyle}>{tr('Height (Inches)')}</label>
               <select className="input-field" value={inches} onChange={(e) => setInches(Number(e.target.value))}>
                 {Array.from({ length: 12 }, (_, i) => i).map((i) => (
                   <option key={i} value={i}>{i} in</option>
@@ -323,90 +368,214 @@ export const MyProfilePage: React.FC<{
               </select>
             </div>
           </div>
+
+          <div>
+            <label style={labelStyle}>{tr('Marital Status')}</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
+              {['Never Married', 'Divorced', 'Widowed', 'Awaiting divorce'].map((option) => {
+                const selected = maritalStatus === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setMaritalStatus(option)}
+                    style={{
+                      padding: '7px 14px',
+                      borderRadius: 999,
+                      fontSize: 13,
+                      fontWeight: selected ? 700 : 500,
+                      border: selected ? '1.5px solid #0284C7' : '1px solid #CBD5E1',
+                      background: selected ? '#E0F2FE' : '#FFFFFF',
+                      color: selected ? '#0C4A6E' : '#334155',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {tr(option)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600 }}>{tr('Marital Status')}</label>
-              <select className="input-field" value={maritalStatus} onChange={(e) => setMaritalStatus(e.target.value)}>
-                {['Never Married', 'Divorced', 'Widowed', 'Awaiting divorce'].map((o) => (
-                  <option key={o} value={o}>{o}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600 }}>{tr('Mother Tongue')}</label>
+              <label style={labelStyle}>{tr('Mother Tongue')}</label>
               <select className="input-field" value={motherTongue} onChange={(e) => setMotherTongue(e.target.value)}>
                 {MOTHER_TONGUE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
+            <div>
+              <label style={labelStyle}>{tr('Known Languages')}</label>
+              <input className="input-field" value={knownLanguages} onChange={(e) => setKnownLanguages(e.target.value)} />
+            </div>
           </div>
           {motherTongue === 'Other' && (
-            <input
-              className="input-field"
-              placeholder="Enter Mother Tongue"
-              value={customMotherTongue}
-              onChange={(e) => setCustomMotherTongue(e.target.value)}
-            />
+            <div>
+              <label style={labelStyle}>{tr('Enter Mother Tongue')}</label>
+              <input
+                className="input-field"
+                placeholder="Enter Mother Tongue"
+                value={customMotherTongue}
+                onChange={(e) => setCustomMotherTongue(e.target.value)}
+              />
+            </div>
           )}
-          <div>
-            <label style={{ fontSize: 12, fontWeight: 600 }}>{tr('Known Languages')}</label>
-            <input className="input-field" value={knownLanguages} onChange={(e) => setKnownLanguages(e.target.value)} />
-          </div>
         </div>
 
+        {/* 2. Community */}
         <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
-          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('2. Community')} & {tr('3. Horoscope')}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-            <input className="input-field" placeholder="Religion" value={religion} onChange={(e) => setReligion(e.target.value)} />
-            <input className="input-field" placeholder="Caste" value={caste} onChange={(e) => setCaste(e.target.value)} />
-            <input className="input-field" placeholder="Gotra" value={gotra} onChange={(e) => setGotra(e.target.value)} />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-            <input className="input-field" placeholder="Time of Birth" value={timeOfBirth} onChange={(e) => setTimeOfBirth(e.target.value)} />
-            <input className="input-field" placeholder="Place of Birth" value={placeOfBirth} onChange={(e) => setPlaceOfBirth(e.target.value)} />
-            <select className="input-field" value={RASHI_OPTIONS.includes(rashi) ? rashi : ''} onChange={(e) => setRashi(e.target.value)}>
-              <option value="">Select Rashi</option>
-              {RASHI_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('2. Community')}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('Religion')}</label>
+              <input className="input-field" value={religion} onChange={(e) => setReligion(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Caste')}</label>
+              <input className="input-field" value={caste} onChange={(e) => setCaste(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Gotra')}</label>
+              <input className="input-field" value={gotra} onChange={(e) => setGotra(e.target.value)} />
+            </div>
           </div>
         </div>
 
+        {/* 3. Horoscope */}
+        <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
+          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('3. Horoscope')}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('Time of Birth')}</label>
+              <input
+                className="input-field"
+                placeholder="e.g. 08:30 AM"
+                value={timeOfBirth}
+                onChange={(e) => setTimeOfBirth(e.target.value)}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Place of Birth')}</label>
+              <input className="input-field" value={placeOfBirth} onChange={(e) => setPlaceOfBirth(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Rashi')}</label>
+              <select className="input-field" value={RASHI_OPTIONS.includes(rashi) ? rashi : ''} onChange={(e) => setRashi(e.target.value)}>
+                <option value="">Select Rashi</option>
+                {RASHI_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Education & Career */}
         <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
           <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('4. Education & Career')}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <input className="input-field" placeholder="Qualification" value={education} onChange={(e) => setEducation(e.target.value)} />
-            <input className="input-field" placeholder="Institution" value={institution} onChange={(e) => setInstitution(e.target.value)} />
-            <input className="input-field" placeholder="Occupation" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
-            <input className="input-field" placeholder="Company" value={employer} onChange={(e) => setEmployer(e.target.value)} />
-            <input className="input-field" placeholder="Work Location" value={workLocation} onChange={(e) => setWorkLocation(e.target.value)} />
-            <input className="input-field" type="number" min={0} placeholder="Annual Income (INR)" value={income} onChange={(e) => setIncome(e.target.value)} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('Qualification')}</label>
+              <input className="input-field" value={education} onChange={(e) => setEducation(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Institution')}</label>
+              <input className="input-field" value={institution} onChange={(e) => setInstitution(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Occupation')}</label>
+              <input className="input-field" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Company')}</label>
+              <input className="input-field" value={employer} onChange={(e) => setEmployer(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Work Location')}</label>
+              <input className="input-field" value={workLocation} onChange={(e) => setWorkLocation(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Annual Income (INR)')}</label>
+              <input className="input-field" type="number" min={0} value={income} onChange={(e) => setIncome(e.target.value)} />
+            </div>
           </div>
         </div>
 
+        {/* 5. Family */}
         <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
           <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('5. Family')}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <input className="input-field" placeholder="Father" value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
-            <input className="input-field" placeholder="Mother" value={motherName} onChange={(e) => setMotherName(e.target.value)} />
-            <input className="input-field" type="number" min={0} max={20} placeholder="Brothers" value={brothers} onChange={(e) => setBrothers(e.target.value)} />
-            <input className="input-field" placeholder="Brother Details" value={brotherDetails} onChange={(e) => setBrotherDetails(e.target.value)} />
-            <input className="input-field" type="number" min={0} max={20} placeholder="Sisters" value={sisters} onChange={(e) => setSisters(e.target.value)} />
-            <input className="input-field" placeholder="Sister Details" value={sisterDetails} onChange={(e) => setSisterDetails(e.target.value)} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('Father')}</label>
+              <input className="input-field" value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Mother')}</label>
+              <input className="input-field" value={motherName} onChange={(e) => setMotherName(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Brothers')}</label>
+              <input className="input-field" type="number" min={0} max={20} value={brothers} onChange={(e) => setBrothers(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Sisters')}</label>
+              <input className="input-field" type="number" min={0} max={20} value={sisters} onChange={(e) => setSisters(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <label style={labelStyle}>{tr('Brother Details')}</label>
+            <textarea className="input-field" rows={2} value={brotherDetails} onChange={(e) => setBrotherDetails(e.target.value)} />
+          </div>
+          <div>
+            <label style={labelStyle}>{tr('Sister Details')}</label>
+            <textarea className="input-field" rows={2} value={sisterDetails} onChange={(e) => setSisterDetails(e.target.value)} />
           </div>
         </div>
 
+        {/* 6. Contact & Address */}
         <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
-          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('6. Contact & Address')} & {tr('7. Social Profiles')}</h3>
-          <input className="input-field" placeholder="Address" value={addressLine} onChange={(e) => setAddressLine(e.target.value)} />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-            <input className="input-field" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
-            <input className="input-field" placeholder="State" value={stateVal} onChange={(e) => setStateVal(e.target.value)} />
-            <input className="input-field" placeholder="Country" value={country} onChange={(e) => setCountry(e.target.value)} />
+          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('6. Contact & Address')}</h3>
+          <div>
+            <label style={labelStyle}>{tr('Address')}</label>
+            <textarea className="input-field" rows={2} value={addressLine} onChange={(e) => setAddressLine(e.target.value)} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <input className="input-field" placeholder="Instagram URL (https://...)" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} />
-            <input className="input-field" placeholder="Facebook URL (https://...)" value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('City')}</label>
+              <input className="input-field" value={city} onChange={(e) => setCity(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('State')}</label>
+              <input className="input-field" value={stateVal} onChange={(e) => setStateVal(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Country')}</label>
+              <input className="input-field" value={country} onChange={(e) => setCountry(e.target.value)} />
+            </div>
           </div>
         </div>
+
+        {/* 7. Social Profiles */}
+        <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
+          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('7. Social Profiles')}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('Instagram Profile Link')}</label>
+              <input className="input-field" placeholder="https://instagram.com/..." value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Facebook Profile Link')}</label>
+              <input className="input-field" placeholder="https://facebook.com/..." value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={busy}
+          style={{ width: '100%', padding: '13px 16px', fontSize: 15, fontWeight: 700 }}
+        >
+          {busy ? tr('Saving...') : tr('Save Changes')}
+        </button>
       </form>
     );
   }
