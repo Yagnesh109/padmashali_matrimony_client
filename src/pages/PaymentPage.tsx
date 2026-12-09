@@ -186,11 +186,11 @@ export const PaymentPage: React.FC<{
                   style={{
                     padding: '8px 16px',
                     borderRadius: 999,
-                    border: 0,
-                    background: '#F1F5F9',
-                    color: p.billGenerated ? '#475569' : '#94A3B8',
+                    border: p.billGenerated ? '1px solid #BAE6FD' : 0,
+                    background: p.billGenerated ? '#E0F2FE' : '#F1F5F9',
+                    color: p.billGenerated ? '#0284C7' : '#94A3B8',
                     fontSize: 12.5,
-                    fontWeight: 600,
+                    fontWeight: 700,
                     cursor: p.billGenerated ? 'pointer' : 'not-allowed',
                     whiteSpace: 'nowrap',
                   }}
@@ -253,13 +253,13 @@ export const PaymentPage: React.FC<{
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <button
                   type="button"
-                  className="btn btn-outline"
+                  className="btn btn-primary"
                   disabled={!selectedBill.billGenerated || selectedBill.status.toUpperCase() !== 'PAID' || downloadingId === selectedBill.id}
                   onClick={() => handleDownload(selectedBill.id, selectedBill.receiptNumber)}
-                  style={{ padding: '6px 10px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                  style={{ padding: '6px 12px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 5 }}
                 >
                   <Download size={15} />
-                  <span>{downloadingId === selectedBill.id ? '...' : 'PDF'}</span>
+                  <span>{downloadingId === selectedBill.id ? 'Downloading...' : 'Download PDF'}</span>
                 </button>
                 <button
                   type="button"
