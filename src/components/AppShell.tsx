@@ -365,36 +365,6 @@ export const AppShell: React.FC<{
 
       <main className="main-container">{children}</main>
 
-      <nav className="mobile-bottom-nav">
-        {mainTabs.map((t) => {
-          const active = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onTabChange(t.id)}
-              style={{
-                flex: 1,
-                background: 'none',
-                border: 0,
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 3,
-                padding: '4px 0',
-                color: active ? '#0284C7' : '#64748B',
-                fontSize: 11,
-                fontWeight: active ? 700 : 500,
-              }}
-            >
-              {t.icon}
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
       <ConfirmModal
         open={confirmLogout}
         title="Confirm Logout"

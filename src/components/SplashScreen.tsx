@@ -187,30 +187,81 @@ export const SplashScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100vh',
+        position: 'relative',
+        overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '40px 24px 28px',
+        padding: '40px 24px 32px',
         background:
-          'radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F4FAFF 55%, #E0F2FE 100%)',
+          'radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F0F9FF 55%, #DFF2FE 100%)',
       }}
     >
+      {/* Subtle floating pink hearts */}
+      {[
+        { top: '14%', left: '12%', opacity: 0.28, size: 12 },
+        { top: '12%', left: '83%', opacity: 0.32, size: 11 },
+        { top: '23%', left: '28%', opacity: 0.35, size: 12 },
+        { top: '24%', left: '69%', opacity: 0.3, size: 11 },
+        { top: '39%', left: '89%', opacity: 0.35, size: 11 },
+        { top: '43%', left: '10%', opacity: 0.26, size: 11 },
+        { top: '60%', left: '85%', opacity: 0.3, size: 12 },
+        { top: '63%', left: '18%', opacity: 0.16, size: 10 },
+        { top: '74%', left: '73%', opacity: 0.2, size: 10 },
+        { top: '76%', left: '35%', opacity: 0.16, size: 10 },
+        { top: '87%', left: '14%', opacity: 0.32, size: 11 },
+      ].map((h, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: h.top,
+            left: h.left,
+            fontSize: h.size,
+            color: '#F472B6',
+            opacity: h.opacity,
+            pointerEvents: 'none',
+            userSelect: 'none',
+          }}
+        >
+          ♥
+        </span>
+      ))}
+
       <div />
+
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 10,
         }}
       >
-        <canvas ref={canvasRef} style={{ width: 180, height: 190 }} />
+        <canvas
+          ref={canvasRef}
+          style={{
+            width: 180,
+            height: 190,
+            filter: 'drop-shadow(0 0 18px rgba(56, 189, 248, 0.38))',
+          }}
+        />
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
         <div
           style={{
-            fontWeight: 800,
-            color: '#1B2778',
-            fontSize: 24,
+            fontWeight: 600,
+            color: '#0F172A',
+            fontSize: 23,
             letterSpacing: -0.3,
             textAlign: 'center',
           }}
@@ -219,30 +270,18 @@ export const SplashScreen: React.FC = () => {
         </div>
         <div
           style={{
-            width: 68,
-            height: 3,
-            borderRadius: 999,
-            background:
-              'linear-gradient(90deg, transparent 0%, #F59E0B 50%, transparent 100%)',
+            fontSize: 13,
+            color: '#475569',
+            marginTop: 2,
           }}
-        />
-      </div>
-
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          fontSize: 12,
-          color: '#64748B',
-        }}
-      >
+        >
+          Made with
+        </div>
         <img
           src="/images/bitnology_logo.png"
-          alt="Bitnology"
-          style={{ width: 18, height: 18, objectFit: 'contain' }}
+          alt="Bitnology Solutions"
+          style={{ height: 38, objectFit: 'contain' }}
         />
-        <span>Made with Bitnology Solutions</span>
       </div>
     </div>
   );
