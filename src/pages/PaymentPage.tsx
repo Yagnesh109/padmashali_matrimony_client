@@ -299,11 +299,6 @@ export const PaymentPage: React.FC<{
                       <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
                         Trusted matchmaking for the community
                       </div>
-                      {companyInfo.phone && (
-                        <div style={{ fontSize: 11, color: '#64748B' }}>
-                          Contact: {companyInfo.phone}
-                        </div>
-                      )}
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: 0.6, color: '#64748B' }}>
@@ -358,9 +353,6 @@ export const PaymentPage: React.FC<{
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
                         Matrimony Premium Subscription
-                      </div>
-                      <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
-                        Period: {selectedBill.subscriptionStart} to {selectedBill.subscriptionExpiry}
                       </div>
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 600, color: '#0F172A' }}>
