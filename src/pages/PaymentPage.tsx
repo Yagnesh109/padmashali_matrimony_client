@@ -317,31 +317,16 @@ export const PaymentPage: React.FC<{
 
                   <hr style={{ border: 0, borderTop: '1px solid #E2E8F0', margin: '14px 0' }} />
 
-                  {/* Info Boxes */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    <div style={{ padding: 10, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748B', letterSpacing: 0.5 }}>
-                        MEMBER PROFILE
-                      </div>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0F172A', marginTop: 3 }}>
-                        {companyInfo.companyName || 'Padmashali Matrimony'}
-                      </div>
-                      {companyInfo.address && (
-                        <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
-                          {companyInfo.address}
-                        </div>
-                      )}
+                  {/* Info Box */}
+                  <div style={{ padding: 10, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                    <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748B', letterSpacing: 0.5 }}>
+                      RECEIVED FROM
                     </div>
-                    <div style={{ padding: 10, borderRadius: 10, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-                      <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748B', letterSpacing: 0.5 }}>
-                        RECEIVED FROM
-                      </div>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0F172A', marginTop: 3 }}>
-                        {currentUser?.fullName || 'Member'}
-                      </div>
-                      <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
-                        Payer / Customer
-                      </div>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0F172A', marginTop: 3 }}>
+                      {currentUser?.fullName || 'Member'}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+                      Payer / Customer
                     </div>
                   </div>
 
