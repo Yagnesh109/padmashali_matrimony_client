@@ -801,9 +801,9 @@ export const MyProfilePage: React.FC<{
                   }
                   style={{
                     width: '100%',
-                    height: 150,
-                    objectFit: 'cover',
-                    objectPosition: 'top center',
+                    height: 200,
+                    objectFit: 'contain',
+                    background: '#F8FAFC',
                     cursor: 'pointer',
                     display: 'block',
                   }}

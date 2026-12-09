@@ -59,7 +59,11 @@ const AppContent: React.FC = () => {
     };
 
     (async () => {
-      const minSplash = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+      const alreadyShown = sessionStorage.getItem('splash_shown') === '1';
+      sessionStorage.setItem('splash_shown', '1');
+      const minSplash = alreadyShown
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => setTimeout(resolve, 3000));
       if (!apiClient.hasSavedSession) {
         await minSplash;
         setStage('LOGIN');
@@ -257,7 +261,7 @@ const AppContent: React.FC = () => {
       ) : activeTab === 'notifications' ? (
         <NotificationsPage />
       ) : activeTab === 'info' ? (
-        <InfoPage />
+        <InfoPage onOpenPrivacy={() => setActiveTab('privacy')} />
       ) : (
         <PrivacyPolicyPage />
       )}

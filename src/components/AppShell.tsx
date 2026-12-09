@@ -89,7 +89,7 @@ export const AppShell: React.FC<{
               className="font-display"
               style={{ fontWeight: 700, fontSize: 18, color: '#0C4A6E' }}
             >
-              Hi {firstName}
+              Hello {currentUser?.fullName || 'User'}
             </span>
           </div>
 

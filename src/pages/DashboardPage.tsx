@@ -336,46 +336,33 @@ export const DashboardPage: React.FC<{
           )}
         </>
       ) : (
-        <>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button
-              type="button"
-              className={`btn ${groomTab === 'pending' ? 'btn-primary' : 'btn-outline'}`}
-              onClick={() => setGroomTab('pending')}
-            >
-              {tr('Pending Requests')} (
-              {requests.filter((r) => r.status === 'PENDING').length})
-            </button>
-            <button
-              type="button"
-              className={`btn ${groomTab === 'accepted' ? 'btn-primary' : 'btn-outline'}`}
-              onClick={() => setGroomTab('accepted')}
-            >
-              {tr('Accepted')} (
-              {requests.filter((r) => r.status === 'ACCEPTED').length})
-            </button>
-            <button
-              type="button"
-              className={`btn ${groomTab === 'rejected' ? 'btn-primary' : 'btn-outline'}`}
-              onClick={() => setGroomTab('rejected')}
-            >
-              {tr('Rejected')} (
-              {requests.filter((r) => r.status === 'REJECTED').length})
-            </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          <div>
+            <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 600, color: '#0F172A' }}>
+              {tr("Admin suggested Bride's")}
+            </h2>
+            <PaginatedGrid
+              items={requests
+                .filter((r) => r.status === 'PENDING')
+                .map((r) => ({ profile: r.profile, badge: r.status }))}
+              emptyMessage={tr('No pending bride requests.')}
+              onSelect={onSelectProfile}
+            />
           </div>
 
-          <PaginatedGrid
-            items={groomTabItems}
-            emptyMessage={
-              groomTab === 'pending'
-                ? 'No pending bride requests.'
-                : groomTab === 'accepted'
-                ? 'No accepted connections yet.'
-                : 'No rejected requests.'
-            }
-            onSelect={onSelectProfile}
-          />
-        </>
+          <div>
+            <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 600, color: '#0F172A' }}>
+              {tr('Your connected with')}
+            </h2>
+            <PaginatedGrid
+              items={requests
+                .filter((r) => r.status === 'ACCEPTED')
+                .map((r) => ({ profile: r.profile, badge: r.status }))}
+              emptyMessage={tr('No accepted connections yet.')}
+              onSelect={onSelectProfile}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
