@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
@@ -102,9 +102,6 @@ export const DashboardPage: React.FC<{
   } = useStore();
 
   const [search, setSearch] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
-  const [maritalFilter, setMaritalFilter] = useState('');
-  const [cityFilter, setCityFilter] = useState('');
 
   const isBride = role === 'BRIDE';
   const browsePool = isBride ? grooms : brides;
@@ -114,24 +111,18 @@ export const DashboardPage: React.FC<{
 
   const filteredProfiles = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const mFilter = maritalFilter.trim().toLowerCase();
-    const cFilter = cityFilter.trim().toLowerCase();
     return browsePool
       .filter((p) => {
         if (q) {
           const hay = `${p.fullName} ${p.city} ${p.occupation} ${p.education}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        if (mFilter && p.maritalStatus.toLowerCase() !== mFilter) return false;
-        if (cFilter && !p.city.toLowerCase().includes(cFilter)) {
-          return false;
-        }
         return true;
       })
       .map((p) => ({
         profile: p,
       }));
-  }, [browsePool, search, maritalFilter, cityFilter]);
+  }, [browsePool, search]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -173,54 +164,8 @@ export const DashboardPage: React.FC<{
                   placeholder={tr('Search by name, city, occupation...')}
                 />
               </div>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setShowFilters((v) => !v)}
-                aria-label="Toggle filters"
-                style={{ padding: '0 12px' }}
-              >
-                <SlidersHorizontal size={16} />
-              </button>
             </div>
           </div>
-
-          {showFilters && (
-            <div className="card" style={{ padding: 14, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-              <select
-                className="input-field"
-                style={{ maxWidth: 200 }}
-                value={maritalFilter}
-                onChange={(e) => setMaritalFilter(e.target.value)}
-              >
-                <option value="">All Marital Status</option>
-                <option value="Never Married">Never Married</option>
-                <option value="Divorced">Divorced</option>
-                <option value="Widowed">Widowed</option>
-              </select>
-              <input
-                type="text"
-                className="input-field"
-                style={{ maxWidth: 200 }}
-                placeholder="Filter by city..."
-                value={cityFilter}
-                onChange={(e) => setCityFilter(e.target.value)}
-              />
-              {(maritalFilter || cityFilter || search) && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    setMaritalFilter('');
-                    setCityFilter('');
-                    setSearch('');
-                  }}
-                >
-                  <X size={15} /> Clear
-                </button>
-              )}
-            </div>
-          )}
 
           <PaginatedGrid
             items={filteredProfiles}

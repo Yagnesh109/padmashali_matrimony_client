@@ -7,6 +7,7 @@ import { AppShell, type NavTab } from './components/AppShell';
 import { LoginPage } from './pages/LoginPage';
 import { ConsentPage } from './pages/ConsentPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { AdminSharedPage } from './pages/AdminSharedPage';
 import { ProfileDetailPage } from './pages/ProfileDetailPage';
 import { MyProfilePage } from './pages/MyProfilePage';
 import { PaymentPage } from './pages/PaymentPage';
@@ -26,12 +27,15 @@ const AppContent: React.FC = () => {
     loadAll,
     clearAll,
     grooms,
+    brides,
+    sharedProfiles,
     requests,
   } = useStore();
 
   const [stage, setStage] = useState<AuthStage>('BOOT');
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [selectedProfileId, setSelectedProfileId] = useState<number | null>(null);
+  const [selectedFromShared, setSelectedFromShared] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -147,7 +151,12 @@ const AppContent: React.FC = () => {
   let selectedProfile: ProfileModel | null = null;
   if (selectedProfileId !== null) {
     selectedProfile =
+      (selectedFromShared
+        ? sharedProfiles.find((s) => s.backendId === selectedProfileId)
+        : undefined) ||
       grooms.find((g) => g.backendId === selectedProfileId) ||
+      brides.find((b) => b.backendId === selectedProfileId) ||
+      sharedProfiles.find((s) => s.backendId === selectedProfileId) ||
       requests.find((r) => r.profile.backendId === selectedProfileId)?.profile ||
       null;
   }
@@ -157,6 +166,7 @@ const AppContent: React.FC = () => {
       activeTab={activeTab}
       onTabChange={(t) => {
         setSelectedProfileId(null);
+        setSelectedFromShared(false);
         setActiveTab(t);
       }}
       onLogout={handleLogout}
@@ -247,11 +257,25 @@ const AppContent: React.FC = () => {
       ) : selectedProfile ? (
         <ProfileDetailPage
           profile={selectedProfile}
-          onBack={() => setSelectedProfileId(null)}
+          fullAccess={selectedFromShared}
+          onBack={() => {
+            setSelectedProfileId(null);
+            setSelectedFromShared(false);
+          }}
         />
       ) : activeTab === 'dashboard' ? (
         <DashboardPage
-          onSelectProfile={(p) => setSelectedProfileId(p.backendId)}
+          onSelectProfile={(p) => {
+            setSelectedFromShared(false);
+            setSelectedProfileId(p.backendId);
+          }}
+        />
+      ) : activeTab === 'shared' ? (
+        <AdminSharedPage
+          onSelectProfile={(p) => {
+            setSelectedFromShared(true);
+            setSelectedProfileId(p.backendId);
+          }}
         />
       ) : activeTab === 'profile' ? (
         <MyProfilePage onToast={showToast} />

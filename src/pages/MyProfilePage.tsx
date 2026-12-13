@@ -588,7 +588,7 @@ export const MyProfilePage: React.FC<{
         <div style={{ flex: 1, minWidth: 180 }}>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{p.fullName}</h2>
           <div style={{ fontSize: 13, color: '#64748B', marginTop: 4 }}>
-            {p.profileCode} {p.city ? `• ${p.city}` : ''}
+            {p.uniqueId || '—'} {p.city ? `• ${p.city}` : ''}
           </div>
         </div>
         <button type="button" className="btn btn-primary" onClick={openEdit}>

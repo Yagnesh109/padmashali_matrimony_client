@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Phone, User } from 'lucide-react';
+import { ArrowLeft, FileText, Phone, User } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
@@ -52,12 +52,14 @@ const InfoSection: React.FC<{
 export const ProfileDetailPage: React.FC<{
   profile: ProfileModel;
   onBack: () => void;
-}> = ({ profile, onBack }) => {
+  fullAccess?: boolean;
+}> = ({ profile, onBack, fullAccess = false }) => {
   const { tr } = useLanguage();
   const { company } = useStore();
   const [gallery, setGallery] = useState<{ images: string[]; index: number; title: string } | null>(null);
 
   const contactPhone = company.phone || '9028724449';
+  const biodataPhoto = profile.photos[0] || '';
   const galleryPhotos = profile.photos.length > 1 ? profile.photos.slice(1) : [];
 
   return (
@@ -176,28 +178,148 @@ export const ProfileDetailPage: React.FC<{
         ]}
       />
 
+      {fullAccess && biodataPhoto && (
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <div
+            style={{
+              padding: '12px 16px',
+              background: 'rgba(224, 242, 254, 0.55)',
+              borderBottom: '1px solid #BAE6FD',
+              fontWeight: 800,
+              fontSize: 13.5,
+              color: '#0C4A6E',
+            }}
+          >
+            {tr('Biodata').toUpperCase()}
+          </div>
+          <div
+            onClick={() =>
+              setGallery({ images: [biodataPhoto], index: 0, title: tr('Biodata') })
+            }
+            style={{
+              padding: 14,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              cursor: 'pointer',
+            }}
+          >
+            <img
+              src={biodataPhoto}
+              alt="Biodata"
+              style={{
+                width: 66,
+                height: 86,
+                objectFit: 'cover',
+                borderRadius: 10,
+                border: '1px solid #BAE6FD',
+              }}
+            />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: 14.5 }}>{tr('Biodata Document')}</div>
+              <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
+                {tr('Tap to view full screen')}
+              </div>
+            </div>
+            <FileText size={20} color="#0284C7" />
+          </div>
+        </div>
+      )}
+
+      {profile.kundliUrl && (
+        <div className="card" style={{ overflow: 'hidden' }}>
+          <div
+            style={{
+              padding: '12px 16px',
+              background: 'rgba(224, 242, 254, 0.55)',
+              borderBottom: '1px solid #BAE6FD',
+              fontWeight: 800,
+              fontSize: 13.5,
+              color: '#0C4A6E',
+            }}
+          >
+            {tr('Kundli').toUpperCase()}
+          </div>
+          <div
+            onClick={() =>
+              setGallery({ images: [profile.kundliUrl], index: 0, title: tr('Kundli') })
+            }
+            style={{
+              padding: 14,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              cursor: 'pointer',
+            }}
+          >
+            <img
+              src={profile.kundliUrl}
+              alt="Kundli"
+              style={{
+                width: 66,
+                height: 86,
+                objectFit: 'cover',
+                borderRadius: 10,
+                border: '1px solid #BAE6FD',
+              }}
+            />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: 14.5 }}>{tr('Kundli Image')}</div>
+              <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
+                {tr('Tap to view full screen')}
+              </div>
+            </div>
+            <FileText size={20} color="#0284C7" />
+          </div>
+        </div>
+      )}
+
       <InfoSection
         title="5. Family"
         rows={[
           ['Father', profile.fatherName],
           ['Mother', profile.motherName],
+          ...(fullAccess
+            ? ([
+                ['Brothers', profile.brothers],
+                ['Brother Details', profile.brotherDetails],
+                ['Sisters', profile.sisters],
+                ['Sister Details', profile.sisterDetails],
+              ] as [string, string][])
+            : []),
         ]}
       />
 
-      <a
-        href={`tel:${contactPhone.trim()}`}
-        className="btn btn-primary"
-        style={{
-          width: '100%',
-          padding: '13px 16px',
-          fontSize: 15,
-          fontWeight: 700,
-          textDecoration: 'none',
-        }}
-      >
-        <Phone size={18} />
-        <span>{tr('Contact Admin')}</span>
-      </a>
+      {fullAccess && (
+        <InfoSection
+          title="6. Contact & Address"
+          rows={[
+            ['Mobile Number', profile.phone],
+            ['WhatsApp Number', profile.whatsappNumber],
+            ['Address', profile.addressLine],
+            ['City', profile.city],
+            ['State', profile.state],
+            ['Country', profile.country],
+          ]}
+        />
+      )}
+
+      {!fullAccess && (
+        <a
+          href={`tel:${contactPhone.trim()}`}
+          className="btn btn-primary"
+          style={{
+            width: '100%',
+            padding: '13px 16px',
+            fontSize: 15,
+            fontWeight: 700,
+            textDecoration: 'none',
+          }}
+        >
+          <Phone size={18} />
+          <span>{tr('Contact Admin')}</span>
+        </a>
+      )}
 
       {gallery && (
         <FullScreenGalleryModal

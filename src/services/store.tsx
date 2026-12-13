@@ -18,6 +18,7 @@ interface StoreState {
   currentUser: ProfileModel | null;
   grooms: ProfileModel[];
   brides: ProfileModel[];
+  sharedProfiles: ProfileModel[];
   requests: MatchRequestModel[];
   payments: PaymentRecord[];
   notifications: NotificationItem[];
@@ -146,6 +147,7 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
   return {
     backendId: Number(json.id || 0),
     profileCode: String(json.profile_code || ''),
+    uniqueId: String(json.unique_id || ''),
     fullName: String(json.full_name || ''),
     role,
     age: computeAge(json.date_of_birth),
@@ -211,6 +213,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUser] = useState<ProfileModel | null>(null);
   const [grooms, setGrooms] = useState<ProfileModel[]>([]);
   const [brides, setBrides] = useState<ProfileModel[]>([]);
+  const [sharedProfiles, setSharedProfiles] = useState<ProfileModel[]>([]);
   const [requests, setRequests] = useState<MatchRequestModel[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -230,7 +233,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setLastError(null);
 
     try {
-      const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2] =
+      const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes] =
         await Promise.all([
           apiClient.get<Record<string, unknown>>('/api/profiles/me'),
           apiClient.get<Record<string, unknown>[]>('/api/subscriptions/me'),
@@ -254,6 +257,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
                   skip: 0,
                 })
                 .catch(() => [] as Record<string, unknown>[]),
+          apiClient
+            .get<Record<string, unknown>[]>('/api/shared-profiles/me')
+            .catch(() => [] as Record<string, unknown>[]),
         ]);
 
       setCurrentUser(profileFromJson(meRes));
@@ -354,6 +360,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         privacyPolicy: String(comp.privacy_policy || legalComp.privacy_policy || ''),
         signatureUrl: String(comp.digital_signature_url || legalComp.digital_signature_url || ''),
       });
+
+      // Shared profiles from Admin
+      const sharedRaw = Array.isArray(sharedRes) ? sharedRes : [];
+      const mappedShared: ProfileModel[] = [];
+      sharedRaw.forEach((entry) => {
+        const sp = entry.shared_profile as Record<string, unknown> | undefined;
+        if (sp) mappedShared.push(profileFromJson(sp));
+      });
+      setSharedProfiles(mappedShared);
 
       if (userRole === 'BRIDE') {
         setBrides([]);
@@ -661,6 +676,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setCurrentUser(null);
     setGrooms([]);
     setBrides([]);
+    setSharedProfiles([]);
     setHasMoreGrooms(false);
     setHasMoreBrides(false);
     setRequests([]);
@@ -677,6 +693,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         currentUser,
         grooms,
         brides,
+        sharedProfiles,
         requests,
         payments,
         notifications,

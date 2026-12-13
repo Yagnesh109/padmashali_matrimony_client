@@ -14,6 +14,7 @@ export type SubscriptionStatus = 'ACTIVE' | 'EXPIRING_SOON' | 'EXPIRED';
 export interface ProfileModel {
   backendId: number;
   profileCode: string;
+  uniqueId: string;
   fullName: string;
   role: UserRole;
   age: number;

@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   RefreshCw,
+  Share2,
   User,
 } from 'lucide-react';
 import { useLanguage } from '../services/i18n';
@@ -16,6 +17,7 @@ import { ConfirmModal } from './Common';
 
 export type NavTab =
   | 'dashboard'
+  | 'shared'
   | 'profile'
   | 'payment'
   | 'info'
@@ -41,8 +43,9 @@ export const AppShell: React.FC<{
 
   const mainTabs: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: 'dashboard', label: tr('Dashboard'), icon: <LayoutGrid size={18} /> },
+    { id: 'shared', label: tr('Admin Shared'), icon: <Share2 size={18} /> },
     { id: 'profile', label: tr('Your Profile'), icon: <User size={18} /> },
-    { id: 'payment', label: tr('Payment'), icon: <CreditCard size={18} /> },
+    { id: 'payment', label: tr('Subscription'), icon: <CreditCard size={18} /> },
     { id: 'info', label: tr('Info'), icon: <Info size={18} /> },
   ];
 

@@ -57,6 +57,9 @@ const MR_DICT: Record<string, string> = {
   'Need access? Contact support.': 'मदतीसाठी संपर्क साधा.',
   'Please enter both username and password.':
     'कृपया युजरनेम आणि पासवर्ड दोन्ही टाका.',
+  'Unique ID': 'युनिक आयडी',
+  'Please enter both birth date and unique ID.':
+    'कृपया जन्मतारीख आणि युनिक आयडी दोन्ही टाका.',
   'Unable to reach server. Check your network or server URL.':
     'सर्व्हरशी संपर्क होऊ शकला नाही. नेटवर्क किंवा सर्व्हर URL तपासा.',
   'Accept & Continue': 'स्वीकारा आणि पुढे जा',
@@ -81,6 +84,10 @@ const MR_DICT: Record<string, string> = {
   'Available Brides': 'उपलब्ध वधू',
   'Load More Brides': 'अधिक वधू पहा',
   'Contact Admin': 'ऍडमिनशी संपर्क साधा',
+  'If your subscription ends, contact admin and pay the amount to renew your subscription.':
+    'तुमची सबस्क्रिप्शन संपल्यास, कृपया ऍडमिनशी संपर्क साधा आणि सबस्क्रिप्शन नूतनीकरणासाठी रक्कम भरा.',
+  'Admin Shared': 'ऍडमिनने शेअर केलेले',
+  'No profiles shared by admin yet.': 'ऍडमिनने अद्याप कोणतीही प्रोफाइल शेअर केलेली नाही.',
   'Kundli': 'कुंडली',
   'Kundli Image': 'कुंडली फोटो',
   'Optional': 'पर्यायी',

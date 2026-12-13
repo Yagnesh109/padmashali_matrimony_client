@@ -223,8 +223,13 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
             Terms &amp; Conditions
           </span>
         </div>
-        <div style={{ padding: 18, fontSize: 13.5, lineHeight: 1.6, color: '#475569' }}>
-          Accounts are created and verified by Padmashali Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.
+        <div style={{ padding: 18, fontSize: 13.5, lineHeight: 1.6, color: '#475569', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div>
+            Accounts are created and verified by Padmashali Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.
+          </div>
+          <div style={{ fontWeight: 600, color: '#0F172A' }}>
+            Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.
+          </div>
         </div>
       </div>
 
