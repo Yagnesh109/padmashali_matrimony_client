@@ -248,7 +248,6 @@ const AppContent: React.FC = () => {
         <ProfileDetailPage
           profile={selectedProfile}
           onBack={() => setSelectedProfileId(null)}
-          onToast={showToast}
         />
       ) : activeTab === 'dashboard' ? (
         <DashboardPage

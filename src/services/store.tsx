@@ -17,6 +17,7 @@ interface StoreState {
   role: UserRole | null;
   currentUser: ProfileModel | null;
   grooms: ProfileModel[];
+  brides: ProfileModel[];
   requests: MatchRequestModel[];
   payments: PaymentRecord[];
   notifications: NotificationItem[];
@@ -25,14 +26,19 @@ interface StoreState {
   isLoading: boolean;
   isLoadingMoreGrooms: boolean;
   hasMoreGrooms: boolean;
+  isLoadingMoreBrides: boolean;
+  hasMoreBrides: boolean;
   lastError: string | null;
   loadAll: (role: UserRole) => Promise<void>;
   loadMoreGrooms: () => Promise<void>;
+  loadMoreBrides: () => Promise<void>;
   sendMatchRequest: (groomId: number) => Promise<void>;
   respondMatchRequest: (requestId: number, action: 'ACCEPT' | 'REJECT') => Promise<void>;
   patchMyProfile: (payload: Record<string, unknown>) => Promise<ProfileModel>;
   uploadPhoto: (blob: Blob, filename: string) => Promise<void>;
   replacePhoto: (index: number, blob: Blob, filename: string) => Promise<void>;
+  uploadKundli: (blob: Blob, filename: string) => Promise<void>;
+  replaceKundli: (blob: Blob, filename: string) => Promise<void>;
   deletePhoto: (index: number) => Promise<void>;
   setPrimaryPhoto: (index: number) => Promise<void>;
   markNotificationRead: (id: number) => Promise<void>;
@@ -105,12 +111,13 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
   const address = (json.address as Record<string, unknown> | null) || {};
   const horoscope = (json.horoscope_details as Record<string, unknown> | null) || {};
   const family = (json.family_details as Record<string, unknown> | null) || {};
-  const lifestyle = (json.lifestyle_details as Record<string, unknown> | null) || {};
   const prefs = (json.partner_preferences as Record<string, unknown> | null) || {};
 
   const imagesRaw = Array.isArray(json.images) ? json.images : [];
-  const sortedImages = [...imagesRaw]
-    .map((e) => (e || {}) as Record<string, unknown>)
+  const mappedImages = imagesRaw.map((e) => (e || {}) as Record<string, unknown>);
+  const kundliImg = mappedImages.find((img) => Number(img.display_order) === 99);
+  const sortedImages = mappedImages
+    .filter((img) => Number(img.display_order) !== 99)
     .sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
 
   const photos: string[] = [];
@@ -125,6 +132,9 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
       photoIds.push(Number(img.id));
     }
   });
+
+  const kundliUrl = kundliImg ? String(kundliImg.image_url || '').trim() : '';
+  const kundliImageId = kundliImg && kundliUrl ? Number(kundliImg.id) : null;
 
   const genderStr = String(json.gender || '').toUpperCase();
   const role: UserRole = genderStr === 'GROOM' ? 'GROOM' : 'BRIDE';
@@ -145,13 +155,11 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     religion: String(json.religion || ''),
     caste: String(json.caste || ''),
     gotra: String(json.gotra || ''),
-    community: String(json.community_details || ''),
     motherTongue: String(json.mother_tongue || ''),
     knownLanguages: String(json.known_languages || ''),
     timeOfBirth: rawBirthTime,
     placeOfBirth: String(horoscope.place_of_birth || ''),
     rashi: String(horoscope.rashi || ''),
-    nativePlace: String(json.native_place || ''),
     phone: String(json.contact_number || ''),
     whatsappNumber: String(json.whatsapp_number || ''),
     addressLine: String(address.full_address || ''),
@@ -159,10 +167,7 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     state: String(address.state || ''),
     country: String(address.country || ''),
     education: String(json.education || ''),
-    institution: String(json.institution || ''),
     occupation: String(json.occupation || ''),
-    employer: String(json.employer_or_business || ''),
-    workLocation: String(json.work_location || ''),
     annualIncome: formatIncome(json.income),
     fatherName: String(family.father || ''),
     motherName: String(family.mother || ''),
@@ -170,10 +175,6 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     brotherDetails: String(family.brother_details || ''),
     sisters: String(family.sisters || ''),
     sisterDetails: String(family.sister_details || ''),
-    familyType: String(family.family_type_and_location || ''),
-    familyLocation: String(family.family_notes || ''),
-    instagramUrl: String(lifestyle.instagram_url || ''),
-    facebookUrl: String(lifestyle.facebook_url || ''),
     partnerAgeRange: String(prefs.age_range || ''),
     partnerHeightRange: String(prefs.height_range || ''),
     partnerEducation: String(prefs.education || ''),
@@ -182,6 +183,8 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     photos,
     photoIds,
     primaryPhotoIndex,
+    kundliUrl,
+    kundliImageId,
   };
 }
 
@@ -207,6 +210,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [role, setRole] = useState<UserRole | null>(apiClient.role);
   const [currentUser, setCurrentUser] = useState<ProfileModel | null>(null);
   const [grooms, setGrooms] = useState<ProfileModel[]>([]);
+  const [brides, setBrides] = useState<ProfileModel[]>([]);
   const [requests, setRequests] = useState<MatchRequestModel[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -216,6 +220,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMoreGrooms, setIsLoadingMoreGrooms] = useState(false);
   const [hasMoreGrooms, setHasMoreGrooms] = useState(false);
+  const [isLoadingMoreBrides, setIsLoadingMoreBrides] = useState(false);
+  const [hasMoreBrides, setHasMoreBrides] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
 
   const loadAll = useCallback(async (userRole: UserRole) => {
@@ -242,7 +248,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
             : apiClient.get<Record<string, unknown>[]>('/api/groom/assigned-brides'),
           userRole === 'BRIDE'
             ? apiClient.get<Record<string, unknown>[]>('/api/requests/my-requests')
-            : Promise.resolve([]),
+            : apiClient
+                .get<Record<string, unknown>[]>('/api/groom/brides', {
+                  limit: 50,
+                  skip: 0,
+                })
+                .catch(() => [] as Record<string, unknown>[]),
         ]);
 
       setCurrentUser(profileFromJson(meRes));
@@ -345,6 +356,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       });
 
       if (userRole === 'BRIDE') {
+        setBrides([]);
+        setHasMoreBrides(false);
         const groomsRaw = Array.isArray(roleRes1) ? roleRes1 : [];
         setHasMoreGrooms(groomsRaw.length >= 50);
         const mappedGrooms = groomsRaw
@@ -394,28 +407,51 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       } else {
         setGrooms([]);
         setHasMoreGrooms(false);
-        const reqMaps = Array.isArray(roleRes1) ? roleRes1 : [];
-        const fetched = await Promise.all(
-          reqMaps.map(async (m) => {
-            const brideId = Number(m.bride_profile_id);
-            if (!brideId) return null;
-            try {
-              const detail = await apiClient.get<Record<string, unknown>>(
-                `/api/groom/assigned-brides/${brideId}`
-              );
-              return buildRequest(m, profileFromJson(detail));
-            } catch {
-              return null;
-            }
-          })
-        );
-        const valid = fetched
-          .filter((x): x is MatchRequestModel => x !== null)
+        const bridesRaw = Array.isArray(roleRes2) ? roleRes2 : [];
+        setHasMoreBrides(bridesRaw.length >= 50);
+        const mappedBrides = bridesRaw
+          .map((e) => profileFromJson(e))
           .sort((a, b) =>
-            a.profile.fullName
-              .toLowerCase()
-              .localeCompare(b.profile.fullName.toLowerCase())
+            a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
           );
+        setBrides(mappedBrides);
+
+        const brideById = new Map<number, ProfileModel>();
+        mappedBrides.forEach((b) => brideById.set(b.backendId, b));
+
+        const reqMaps = Array.isArray(roleRes1) ? roleRes1 : [];
+        const missingIds = Array.from(
+          new Set(
+            reqMaps
+              .map((m) => Number(m.bride_profile_id))
+              .filter((id) => id && !brideById.has(id))
+          )
+        );
+        if (missingIds.length > 0) {
+          await Promise.all(
+            missingIds.map(async (id) => {
+              try {
+                const detail = await apiClient.get<Record<string, unknown>>(
+                  `/api/groom/assigned-brides/${id}`
+                );
+                brideById.set(id, profileFromJson(detail));
+              } catch {
+                // ignore unavailable profile
+              }
+            })
+          );
+        }
+
+        const valid: MatchRequestModel[] = [];
+        reqMaps.forEach((m) => {
+          const target = brideById.get(Number(m.bride_profile_id));
+          if (target) valid.push(buildRequest(m, target));
+        });
+        valid.sort((a, b) =>
+          a.profile.fullName
+            .toLowerCase()
+            .localeCompare(b.profile.fullName.toLowerCase())
+        );
         setRequests(valid);
       }
     } catch (e) {
@@ -449,6 +485,31 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       setIsLoadingMoreGrooms(false);
     }
   }, [role, isLoadingMoreGrooms, hasMoreGrooms, grooms.length]);
+
+  const loadMoreBrides = useCallback(async () => {
+    if (role !== 'GROOM' || isLoadingMoreBrides || !hasMoreBrides) return;
+    setIsLoadingMoreBrides(true);
+    try {
+      const more = await apiClient.get<Record<string, unknown>[]>(
+        '/api/groom/brides',
+        { limit: 50, skip: brides.length }
+      );
+      setHasMoreBrides(more.length >= 50);
+      const mapped = more.map((e) => profileFromJson(e));
+      setBrides((prev) => {
+        const seen = new Set(prev.map((p) => p.backendId));
+        const merged = [...prev];
+        mapped.forEach((p) => {
+          if (!seen.has(p.backendId)) merged.push(p);
+        });
+        return merged.sort((a, b) =>
+          a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
+        );
+      });
+    } finally {
+      setIsLoadingMoreBrides(false);
+    }
+  }, [role, isLoadingMoreBrides, hasMoreBrides, brides.length]);
 
   const sendMatchRequest = useCallback(
     async (groomId: number) => {
@@ -514,6 +575,43 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     [currentUser, refreshMe]
   );
 
+  const uploadKundli = useCallback(
+    async (blob: Blob, filename: string) => {
+      if (!currentUser) return;
+      await apiClient.uploadImage(
+        'POST',
+        `/api/profiles/${currentUser.backendId}/images?photo_type=kundli`,
+        blob,
+        filename
+      );
+      await refreshMe();
+    },
+    [currentUser, refreshMe]
+  );
+
+  const replaceKundli = useCallback(
+    async (blob: Blob, filename: string) => {
+      if (!currentUser) return;
+      if (currentUser.kundliImageId) {
+        await apiClient.uploadImage(
+          'PUT',
+          `/api/profiles/${currentUser.backendId}/images/${currentUser.kundliImageId}`,
+          blob,
+          filename
+        );
+      } else {
+        await apiClient.uploadImage(
+          'POST',
+          `/api/profiles/${currentUser.backendId}/images?photo_type=kundli`,
+          blob,
+          filename
+        );
+      }
+      await refreshMe();
+    },
+    [currentUser, refreshMe]
+  );
+
   const deletePhoto = useCallback(
     async (index: number) => {
       if (!currentUser) return;
@@ -562,6 +660,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setRole(null);
     setCurrentUser(null);
     setGrooms([]);
+    setBrides([]);
+    setHasMoreGrooms(false);
+    setHasMoreBrides(false);
     setRequests([]);
     setPayments([]);
     setNotifications([]);
@@ -575,6 +676,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         role,
         currentUser,
         grooms,
+        brides,
         requests,
         payments,
         notifications,
@@ -583,14 +685,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         isLoading,
         isLoadingMoreGrooms,
         hasMoreGrooms,
+        isLoadingMoreBrides,
+        hasMoreBrides,
         lastError,
         loadAll,
         loadMoreGrooms,
+        loadMoreBrides,
         sendMatchRequest,
         respondMatchRequest,
         patchMyProfile,
         uploadPhoto,
         replacePhoto,
+        uploadKundli,
+        replaceKundli,
         deletePhoto,
         setPrimaryPhoto,
         markNotificationRead,

@@ -219,8 +219,6 @@ export const ProfileCard: React.FC<{
         ]
       : profile.photos[0];
 
-  const city = profile.city.trim() || profile.nativePlace.trim();
-
   return (
     <div
       onClick={onClick}
@@ -316,7 +314,7 @@ export const ProfileCard: React.FC<{
             fontWeight: 500,
           }}
         >
-          {city ? `${profile.age} ${tr('yrs')} • ${city}` : `${profile.age} ${tr('yrs')}`}
+          {profile.age} {tr('yrs')}
         </div>
       </div>
     </div>

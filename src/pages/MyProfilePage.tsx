@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
   Edit3,
-  ExternalLink,
   FileText,
   Lock,
   Star,
@@ -86,6 +85,8 @@ export const MyProfilePage: React.FC<{
     currentUser: p,
     uploadPhoto,
     replacePhoto,
+    uploadKundli,
+    replaceKundli,
     deletePhoto,
     setPrimaryPhoto,
     patchMyProfile,
@@ -118,10 +119,7 @@ export const MyProfilePage: React.FC<{
   const [placeOfBirth, setPlaceOfBirth] = useState('');
   const [rashi, setRashi] = useState('');
   const [education, setEducation] = useState('');
-  const [institution, setInstitution] = useState('');
   const [occupation, setOccupation] = useState('');
-  const [employer, setEmployer] = useState('');
-  const [workLocation, setWorkLocation] = useState('');
   const [income, setIncome] = useState('');
   const [fatherName, setFatherName] = useState('');
   const [motherName, setMotherName] = useState('');
@@ -133,13 +131,13 @@ export const MyProfilePage: React.FC<{
   const [city, setCity] = useState('');
   const [stateVal, setStateVal] = useState('');
   const [country, setCountry] = useState('');
-  const [instagramUrl, setInstagramUrl] = useState('');
-  const [facebookUrl, setFacebookUrl] = useState('');
 
   if (!p) return null;
 
   const hasBiodata = p.photos.length > 0;
   const biodataUrl = hasBiodata ? p.photos[0] : '';
+  const hasKundli = Boolean(p.kundliUrl);
+  const kundliUrl = p.kundliUrl;
   const personalPhotos = p.photos.length > 1 ? p.photos.slice(1) : [];
 
   const openEdit = () => {
@@ -159,10 +157,7 @@ export const MyProfilePage: React.FC<{
     setPlaceOfBirth(p.placeOfBirth);
     setRashi(p.rashi);
     setEducation(p.education);
-    setInstitution(p.institution);
     setOccupation(p.occupation);
-    setEmployer(p.employer);
-    setWorkLocation(p.workLocation);
     setIncome(p.annualIncome.replace(/[^0-9.]/g, ''));
     setFatherName(p.fatherName);
     setMotherName(p.motherName);
@@ -174,8 +169,6 @@ export const MyProfilePage: React.FC<{
     setCity(p.city);
     setStateVal(p.state);
     setCountry(p.country);
-    setInstagramUrl(p.instagramUrl);
-    setFacebookUrl(p.facebookUrl);
     setEditing(true);
   };
 
@@ -216,7 +209,15 @@ export const MyProfilePage: React.FC<{
 
     setBusy(true);
     try {
-      if (target.mode === 'replace') {
+      if (target.index === -1) {
+        if (target.mode === 'replace') {
+          await replaceKundli(croppedFile, croppedFile.name);
+          onToast('Kundli replaced successfully.');
+        } else {
+          await uploadKundli(croppedFile, croppedFile.name);
+          onToast('Kundli uploaded successfully.');
+        }
+      } else if (target.mode === 'replace') {
         await replacePhoto(target.index, croppedFile, croppedFile.name);
         onToast('Photo replaced successfully.');
       } else {
@@ -237,19 +238,6 @@ export const MyProfilePage: React.FC<{
       onToast('Enter a valid non-negative income.');
       return;
     }
-    const validateUrl = (u: string) => {
-      if (!u.trim()) return true;
-      try {
-        const parsed = new URL(u.trim());
-        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-      } catch {
-        return false;
-      }
-    };
-    if (!validateUrl(instagramUrl) || !validateUrl(facebookUrl)) {
-      onToast('Social links must start with http:// or https://');
-      return;
-    }
 
     setBusy(true);
     try {
@@ -266,10 +254,7 @@ export const MyProfilePage: React.FC<{
         caste: caste.trim() || null,
         gotra: gotra.trim() || null,
         education: education.trim() || null,
-        institution: institution.trim() || null,
         occupation: occupation.trim() || null,
-        employer_or_business: employer.trim() || null,
-        work_location: workLocation.trim() || null,
         ...(income.trim() ? { income: Number(income.trim()) } : {}),
         horoscope_details: {
           time_of_birth: timeOfBirth.trim(),
@@ -283,12 +268,6 @@ export const MyProfilePage: React.FC<{
           brother_details: brotherDetails.trim(),
           sisters: sisters.trim(),
           sister_details: sisterDetails.trim(),
-          ...(p.familyType ? { family_type_and_location: p.familyType } : {}),
-          ...(p.familyLocation ? { family_notes: p.familyLocation } : {}),
-        },
-        lifestyle_details: {
-          instagram_url: instagramUrl.trim(),
-          facebook_url: facebookUrl.trim(),
         },
         address: {
           full_address: addressLine.trim(),
@@ -495,20 +474,8 @@ export const MyProfilePage: React.FC<{
               <input className="input-field" value={education} onChange={(e) => setEducation(e.target.value)} />
             </div>
             <div>
-              <label style={labelStyle}>{tr('Institution')}</label>
-              <input className="input-field" value={institution} onChange={(e) => setInstitution(e.target.value)} />
-            </div>
-            <div>
               <label style={labelStyle}>{tr('Occupation')}</label>
               <input className="input-field" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
-            </div>
-            <div>
-              <label style={labelStyle}>{tr('Company')}</label>
-              <input className="input-field" value={employer} onChange={(e) => setEmployer(e.target.value)} />
-            </div>
-            <div>
-              <label style={labelStyle}>{tr('Work Location')}</label>
-              <input className="input-field" value={workLocation} onChange={(e) => setWorkLocation(e.target.value)} />
             </div>
             <div>
               <label style={labelStyle}>{tr('Annual Income (INR)')}</label>
@@ -567,21 +534,6 @@ export const MyProfilePage: React.FC<{
             <div>
               <label style={labelStyle}>{tr('Country')}</label>
               <input className="input-field" value={country} onChange={(e) => setCountry(e.target.value)} />
-            </div>
-          </div>
-        </div>
-
-        {/* 7. Social Profiles */}
-        <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
-          <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('7. Social Profiles')}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
-            <div>
-              <label style={labelStyle}>{tr('Instagram Profile Link')}</label>
-              <input className="input-field" placeholder="https://instagram.com/..." value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} />
-            </div>
-            <div>
-              <label style={labelStyle}>{tr('Facebook Profile Link')}</label>
-              <input className="input-field" placeholder="https://facebook.com/..." value={facebookUrl} onChange={(e) => setFacebookUrl(e.target.value)} />
             </div>
           </div>
         </div>
@@ -645,52 +597,106 @@ export const MyProfilePage: React.FC<{
         </button>
       </div>
 
-      {/* Separate Biodata Card */}
-      <div className="card" style={{ padding: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <span style={{ fontWeight: 700, fontSize: 16 }}>{tr('Biodata')}</span>
-          <button
-            type="button"
-            className="btn btn-outline"
-            disabled={busy}
-            onClick={() => triggerPick(hasBiodata ? 'replace' : 'upload', 0)}
-            style={{ padding: '6px 12px', fontSize: 13 }}
+      {/* Separate Biodata & Kundli Sections */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
+        <div className="card" style={{ padding: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <span style={{ fontWeight: 700, fontSize: 16 }}>{tr('Biodata')}</span>
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={busy}
+              onClick={() => triggerPick(hasBiodata ? 'replace' : 'upload', 0)}
+              style={{ padding: '6px 12px', fontSize: 13 }}
+            >
+              <Upload size={15} />
+              <span>{hasBiodata ? tr('Replace') : tr('Upload')}</span>
+            </button>
+          </div>
+          <div
+            onClick={() =>
+              hasBiodata &&
+              setGallery({ images: [biodataUrl], index: 0, title: tr('Biodata') })
+            }
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              padding: 12,
+              borderRadius: 12,
+              background: '#F4FAFF',
+              border: '1px solid #BAE6FD',
+              cursor: hasBiodata ? 'pointer' : 'default',
+            }}
           >
-            <Upload size={15} />
-            <span>{hasBiodata ? tr('Replace') : tr('Upload')}</span>
-          </button>
-        </div>
-        <div
-          onClick={() =>
-            hasBiodata &&
-            setGallery({ images: [biodataUrl], index: 0, title: tr('Biodata') })
-          }
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 14,
-            padding: 12,
-            borderRadius: 12,
-            background: '#F4FAFF',
-            border: '1px solid #BAE6FD',
-            cursor: hasBiodata ? 'pointer' : 'default',
-          }}
-        >
-          {hasBiodata ? (
-            <img
-              src={biodataUrl}
-              alt="Biodata"
-              style={{ width: 64, height: 84, objectFit: 'cover', borderRadius: 8 }}
-            />
-          ) : (
-            <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <FileText size={28} color="#0284C7" />
+            {hasBiodata ? (
+              <img
+                src={biodataUrl}
+                alt="Biodata"
+                style={{ width: 64, height: 84, objectFit: 'cover', borderRadius: 8 }}
+              />
+            ) : (
+              <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <FileText size={28} color="#0284C7" />
+              </div>
+            )}
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Biodata Document')}</div>
+              <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
+                {hasBiodata ? tr('Tap to view full screen') : tr('Upload your biodata card image')}
+              </div>
             </div>
-          )}
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Biodata Document')}</div>
-            <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
-              {hasBiodata ? tr('Tap to view full screen') : tr('Upload your biodata card image')}
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <span style={{ fontWeight: 700, fontSize: 16 }}>
+              {tr('Kundli')} <span style={{ fontSize: 12.5, fontWeight: 500, color: '#64748B' }}>({tr('Optional')})</span>
+            </span>
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={busy}
+              onClick={() => triggerPick(hasKundli ? 'replace' : 'upload', -1)}
+              style={{ padding: '6px 12px', fontSize: 13 }}
+            >
+              <Upload size={15} />
+              <span>{hasKundli ? tr('Replace') : tr('Upload')}</span>
+            </button>
+          </div>
+          <div
+            onClick={() =>
+              hasKundli &&
+              setGallery({ images: [kundliUrl], index: 0, title: tr('Kundli') })
+            }
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              padding: 12,
+              borderRadius: 12,
+              background: '#F4FAFF',
+              border: '1px solid #BAE6FD',
+              cursor: hasKundli ? 'pointer' : 'default',
+            }}
+          >
+            {hasKundli ? (
+              <img
+                src={kundliUrl}
+                alt="Kundli"
+                style={{ width: 64, height: 84, objectFit: 'cover', borderRadius: 8 }}
+              />
+            ) : (
+              <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <FileText size={28} color="#0284C7" />
+              </div>
+            )}
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Kundli Image')}</div>
+              <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
+                {hasKundli ? tr('Tap to view full screen') : tr('Optional — Upload your kundli image')}
+              </div>
             </div>
           </div>
         </div>
@@ -922,7 +928,6 @@ export const MyProfilePage: React.FC<{
         rows={[
           ['Qualification', p.education],
           ['Occupation', p.occupation],
-          ['Company', p.employer],
           ['Annual Income', p.annualIncome],
         ]}
       />
@@ -948,41 +953,6 @@ export const MyProfilePage: React.FC<{
           ['Country', p.country],
         ]}
       />
-
-      <div className="card" style={{ overflow: 'hidden' }}>
-        <div
-          style={{
-            padding: '12px 16px',
-            background: 'rgba(224, 242, 254, 0.55)',
-            borderBottom: '1px solid #BAE6FD',
-            fontWeight: 800,
-            fontSize: 13.5,
-            color: '#0C4A6E',
-          }}
-        >
-          {tr('7. Social Profiles').toUpperCase()}
-        </div>
-        <div style={{ padding: 16 }}>
-          {p.instagramUrl || p.facebookUrl ? (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              {p.instagramUrl && (
-                <a href={p.instagramUrl} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ textDecoration: 'none' }}>
-                  <span>Instagram</span>
-                  <ExternalLink size={14} />
-                </a>
-              )}
-              {p.facebookUrl && (
-                <a href={p.facebookUrl} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ textDecoration: 'none' }}>
-                  <span>Facebook</span>
-                  <ExternalLink size={14} />
-                </a>
-              )}
-            </div>
-          ) : (
-            <div style={{ fontSize: 13.5, color: '#64748B' }}>{tr('No social profiles added.')}</div>
-          )}
-        </div>
-      </div>
 
       {pendingCrop && (
         <ImageCropModal

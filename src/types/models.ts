@@ -23,13 +23,11 @@ export interface ProfileModel {
   religion: string;
   caste: string;
   gotra: string;
-  community: string;
   motherTongue: string;
   knownLanguages: string;
   timeOfBirth: string;
   placeOfBirth: string;
   rashi: string;
-  nativePlace: string;
   phone: string;
   whatsappNumber: string;
   addressLine: string;
@@ -37,10 +35,7 @@ export interface ProfileModel {
   state: string;
   country: string;
   education: string;
-  institution: string;
   occupation: string;
-  employer: string;
-  workLocation: string;
   annualIncome: string;
   fatherName: string;
   motherName: string;
@@ -48,10 +43,6 @@ export interface ProfileModel {
   brotherDetails: string;
   sisters: string;
   sisterDetails: string;
-  familyType: string;
-  familyLocation: string;
-  instagramUrl: string;
-  facebookUrl: string;
   partnerAgeRange: string;
   partnerHeightRange: string;
   partnerEducation: string;
@@ -60,6 +51,8 @@ export interface ProfileModel {
   photos: string[];
   photoIds: number[];
   primaryPhotoIndex: number;
+  kundliUrl: string;
+  kundliImageId: number | null;
 }
 
 export interface MatchRequestModel {

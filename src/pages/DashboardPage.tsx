@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react';
-import type { ProfileModel, RequestStatus } from '../types/models';
+import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
 import { ProfileCard } from '../components/Common';
@@ -8,7 +8,7 @@ import { ProfileCard } from '../components/Common';
 const PAGE_SIZE = 6;
 
 const PaginatedGrid: React.FC<{
-  items: { profile: ProfileModel; badge?: RequestStatus }[];
+  items: { profile: ProfileModel }[];
   emptyMessage: string;
   onSelect: (p: ProfileModel) => void;
   extraFooter?: React.ReactNode;
@@ -36,11 +36,10 @@ const PaginatedGrid: React.FC<{
   return (
     <div>
       <div className="profile-grid">
-        {pageItems.map(({ profile, badge }) => (
+        {pageItems.map(({ profile }) => (
           <ProfileCard
             key={profile.backendId}
             profile={profile}
-            statusBadge={badge}
             onClick={() => onSelect(profile)}
           />
         ))}
@@ -92,68 +91,47 @@ export const DashboardPage: React.FC<{
   const {
     role,
     grooms,
-    requests,
+    brides,
     subscription,
     hasMoreGrooms,
     isLoadingMoreGrooms,
     loadMoreGrooms,
+    hasMoreBrides,
+    isLoadingMoreBrides,
+    loadMoreBrides,
   } = useStore();
 
-  const [brideTab, setBrideTab] = useState<'added' | 'accepted' | 'pending'>('added');
-  const [groomTab, setGroomTab] = useState<'pending' | 'accepted' | 'rejected'>('pending');
   const [search, setSearch] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [maritalFilter, setMaritalFilter] = useState('');
   const [cityFilter, setCityFilter] = useState('');
 
-  const requestByGroomId = useMemo(() => {
-    const map = new Map<number, RequestStatus>();
-    requests.forEach((r) => map.set(r.profile.backendId, r.status));
-    return map;
-  }, [requests]);
+  const isBride = role === 'BRIDE';
+  const browsePool = isBride ? grooms : brides;
+  const hasMoreProfiles = isBride ? hasMoreGrooms : hasMoreBrides;
+  const isLoadingMore = isBride ? isLoadingMoreGrooms : isLoadingMoreBrides;
+  const loadMoreProfiles = isBride ? loadMoreGrooms : loadMoreBrides;
 
-  const filteredGrooms = useMemo(() => {
+  const filteredProfiles = useMemo(() => {
     const q = search.trim().toLowerCase();
     const mFilter = maritalFilter.trim().toLowerCase();
     const cFilter = cityFilter.trim().toLowerCase();
-    return grooms
-      .filter((g) => {
-        const status = requestByGroomId.get(g.backendId);
-        if (status === 'PENDING' || status === 'ADMIN_PENDING' || status === 'ACCEPTED') {
-          return false;
-        }
+    return browsePool
+      .filter((p) => {
         if (q) {
-          const hay = `${g.fullName} ${g.city} ${g.nativePlace} ${g.occupation} ${g.education}`.toLowerCase();
+          const hay = `${p.fullName} ${p.city} ${p.occupation} ${p.education}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        if (mFilter && g.maritalStatus.toLowerCase() !== mFilter) return false;
-        if (cFilter && !`${g.city} ${g.nativePlace}`.toLowerCase().includes(cFilter)) {
+        if (mFilter && p.maritalStatus.toLowerCase() !== mFilter) return false;
+        if (cFilter && !p.city.toLowerCase().includes(cFilter)) {
           return false;
         }
         return true;
       })
-      .map((g) => ({
-        profile: g,
-        badge: requestByGroomId.get(g.backendId),
+      .map((p) => ({
+        profile: p,
       }));
-  }, [grooms, search, maritalFilter, cityFilter, requestByGroomId]);
-
-  const requestedGrooms = useMemo(
-    () => requests.map((r) => ({ profile: r.profile, badge: r.status })),
-    [requests]
-  );
-
-  const groomTabItems = useMemo(() => {
-    const want: RequestStatus =
-      groomTab === 'accepted'
-        ? 'ACCEPTED'
-        : groomTab === 'rejected'
-        ? 'REJECTED'
-        : 'PENDING';
-    return requests
-      .filter((r) => r.status === want)
-      .map((r) => ({ profile: r.profile, badge: r.status }));
-  }, [requests, groomTab]);
+  }, [browsePool, search, maritalFilter, cityFilter]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -169,202 +147,109 @@ export const DashboardPage: React.FC<{
             fontWeight: 600,
           }}
         >
-          {tr('Your Subscription is Expired')} — Please renew your subscription to view full details and send requests.
+          {tr('Your Subscription is Expired')} — Please renew your subscription to view full details.
         </div>
       )}
 
-      {role === 'BRIDE' ? (
-        <>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              borderBottom: '1px solid #E2E8F0',
-              background: '#ffffff',
-              margin: '-4px -4px 4px',
-            }}
-          >
-            {(
-              [
-                {
-                  id: 'added',
-                  label: `Added (${
-                    grooms.filter((g) => {
-                      const s = requestByGroomId.get(g.backendId);
-                      return s !== 'PENDING' && s !== 'ADMIN_PENDING' && s !== 'ACCEPTED';
-                    }).length
-                  })`,
-                },
-                {
-                  id: 'accepted',
-                  label: `Accepted (${requests.filter((r) => r.status === 'ACCEPTED').length})`,
-                },
-                {
-                  id: 'pending',
-                  label: `Pending (${
-                    requests.filter((r) => r.status === 'PENDING' || r.status === 'ADMIN_PENDING').length
-                  })`,
-                },
-              ] as const
-            ).map((t) => {
-              const active = brideTab === t.id;
-              return (
+      <>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0C4A6E' }}>
+              {isBride ? tr('Available Grooms') : tr('Available Brides')}
+            </h2>
+
+            <div style={{ display: 'flex', gap: 8, flex: '1 1 280px', maxWidth: 440 }}>
+              <div style={{ position: 'relative', flex: 1 }}>
+                <Search
+                  size={16}
+                  color="#64748B"
+                  style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
+                />
+                <input
+                  type="text"
+                  className="input-field"
+                  style={{ paddingLeft: 36 }}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={tr('Search by name, city, occupation...')}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setShowFilters((v) => !v)}
+                aria-label="Toggle filters"
+                style={{ padding: '0 12px' }}
+              >
+                <SlidersHorizontal size={16} />
+              </button>
+            </div>
+          </div>
+
+          {showFilters && (
+            <div className="card" style={{ padding: 14, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+              <select
+                className="input-field"
+                style={{ maxWidth: 200 }}
+                value={maritalFilter}
+                onChange={(e) => setMaritalFilter(e.target.value)}
+              >
+                <option value="">All Marital Status</option>
+                <option value="Never Married">Never Married</option>
+                <option value="Divorced">Divorced</option>
+                <option value="Widowed">Widowed</option>
+              </select>
+              <input
+                type="text"
+                className="input-field"
+                style={{ maxWidth: 200 }}
+                placeholder="Filter by city..."
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+              />
+              {(maritalFilter || cityFilter || search) && (
                 <button
-                  key={t.id}
                   type="button"
-                  onClick={() => setBrideTab(t.id)}
-                  style={{
-                    padding: '12px 8px',
-                    border: 0,
-                    borderBottom: active ? '2.5px solid #0284C7' : '2.5px solid transparent',
-                    background: 'transparent',
-                    color: active ? '#0284C7' : '#64748B',
-                    fontSize: 13.5,
-                    fontWeight: active ? 700 : 500,
-                    cursor: 'pointer',
+                  className="btn btn-outline"
+                  onClick={() => {
+                    setMaritalFilter('');
+                    setCityFilter('');
+                    setSearch('');
                   }}
                 >
-                  {t.label}
+                  <X size={15} /> Clear
                 </button>
-              );
-            })}
-          </div>
-
-          {brideTab === 'added' && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0C4A6E' }}>
-                  {tr('Available Grooms')}
-                </h2>
-
-                <div style={{ display: 'flex', gap: 8, flex: '1 1 280px', maxWidth: 440 }}>
-                  <div style={{ position: 'relative', flex: 1 }}>
-                    <Search
-                      size={16}
-                      color="#64748B"
-                      style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
-                    />
-                    <input
-                      type="text"
-                      className="input-field"
-                      style={{ paddingLeft: 36 }}
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder={tr('Search by name, city, occupation...')}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {showFilters && (
-                <div className="card" style={{ padding: 14, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                  <select
-                    className="input-field"
-                    style={{ maxWidth: 200 }}
-                    value={maritalFilter}
-                    onChange={(e) => setMaritalFilter(e.target.value)}
-                  >
-                    <option value="">All Marital Status</option>
-                    <option value="Never Married">Never Married</option>
-                    <option value="Divorced">Divorced</option>
-                    <option value="Widowed">Widowed</option>
-                  </select>
-                  <input
-                    type="text"
-                    className="input-field"
-                    style={{ maxWidth: 200 }}
-                    placeholder="Filter by city..."
-                    value={cityFilter}
-                    onChange={(e) => setCityFilter(e.target.value)}
-                  />
-                  {(maritalFilter || cityFilter || search) && (
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      onClick={() => {
-                        setMaritalFilter('');
-                        setCityFilter('');
-                        setSearch('');
-                      }}
-                    >
-                      <X size={15} /> Clear
-                    </button>
-                  )}
-                </div>
               )}
-
-              <PaginatedGrid
-                items={filteredGrooms}
-                emptyMessage="No groom profiles match your search."
-                onSelect={onSelectProfile}
-                extraFooter={
-                  hasMoreGrooms ? (
-                    <div style={{ textAlign: 'center', marginTop: 16 }}>
-                      <button
-                        type="button"
-                        className="btn btn-outline"
-                        disabled={isLoadingMoreGrooms}
-                        onClick={() => loadMoreGrooms()}
-                      >
-                        {isLoadingMoreGrooms ? 'Loading...' : 'Load More Grooms'}
-                      </button>
-                    </div>
-                  ) : null
-                }
-              />
-            </>
+            </div>
           )}
 
-          {(brideTab === 'accepted' || brideTab === 'pending') && (
-            <>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0C4A6E' }}>
-                {brideTab === 'accepted' ? tr('Accepted') : tr('Pending')}
-              </h2>
-              <PaginatedGrid
-                items={requestedGrooms.filter((item) =>
-                  brideTab === 'accepted'
-                    ? item.badge === 'ACCEPTED'
-                    : item.badge === 'PENDING' || item.badge === 'ADMIN_PENDING'
-                )}
-                emptyMessage={
-                  brideTab === 'accepted'
-                    ? tr('No accepted requests yet.')
-                    : tr('No pending requests yet.')
-                }
-                onSelect={onSelectProfile}
-              />
-            </>
-          )}
+          <PaginatedGrid
+            items={filteredProfiles}
+            emptyMessage={
+              isBride
+                ? 'No groom profiles match your search.'
+                : 'No bride profiles match your search.'
+            }
+            onSelect={onSelectProfile}
+            extraFooter={
+              hasMoreProfiles ? (
+                <div style={{ textAlign: 'center', marginTop: 16 }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    disabled={isLoadingMore}
+                    onClick={() => loadMoreProfiles()}
+                  >
+                    {isLoadingMore
+                      ? tr('Loading...')
+                      : isBride
+                      ? 'Load More Grooms'
+                      : tr('Load More Brides')}
+                  </button>
+                </div>
+              ) : null
+            }
+          />
         </>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div>
-            <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 600, color: '#0F172A' }}>
-              {tr("Admin suggested Bride's")}
-            </h2>
-            <PaginatedGrid
-              items={requests
-                .filter((r) => r.status === 'PENDING')
-                .map((r) => ({ profile: r.profile, badge: r.status }))}
-              emptyMessage={tr('No pending bride requests.')}
-              onSelect={onSelectProfile}
-            />
-          </div>
-
-          <div>
-            <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 600, color: '#0F172A' }}>
-              {tr('Your connected with')}
-            </h2>
-            <PaginatedGrid
-              items={requests
-                .filter((r) => r.status === 'ACCEPTED')
-                .map((r) => ({ profile: r.profile, badge: r.status }))}
-              emptyMessage={tr('No accepted connections yet.')}
-              onSelect={onSelectProfile}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 };
