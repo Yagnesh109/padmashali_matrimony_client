@@ -149,22 +149,8 @@ const AdPosterCard: React.FC<{
           gap: 10,
         }}
       >
-        <div style={{ minWidth: 0 }}>
-          <div
-            style={{
-              fontSize: 14.5,
-              fontWeight: 700,
-              color: '#0F172A',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {ad.alt}
-          </div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#0284C7' }}>
-            Tap to view full poster
-          </div>
+        <div style={{ fontSize: 12.5, fontWeight: 600, color: '#0284C7' }}>
+          Tap to view full poster
         </div>
         {ads.length > 1 && (
           <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
