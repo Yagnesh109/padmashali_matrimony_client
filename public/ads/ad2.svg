@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 848" width="600" height="848">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C2D12"/>
+      <stop offset="55%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="848" rx="24" fill="url(#bg2)"/>
+  <circle cx="500" cy="140" r="140" fill="#FFFFFF" fill-opacity="0.1"/>
+  <circle cx="100" cy="740" r="120" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="44" y="48" width="152" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.22"/>
+  <text x="120" y="70" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">SPONSORED • A4</text>
+  <text x="300" y="220" font-family="Poppins, Arial, sans-serif" font-size="42" font-weight="800" fill="#FFFFFF" text-anchor="middle">Shubh Bridal</text>
+  <text x="300" y="272" font-family="Poppins, Arial, sans-serif" font-size="36" font-weight="700" fill="#FEF3C7" text-anchor="middle">&amp; Gold Jewellers</text>
+  <rect x="64" y="330" width="472" height="260" rx="20" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-opacity="0.25"/>
+  <text x="300" y="388" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">916 BIS Hallmarked Gold</text>
+  <text x="300" y="434" font-family="Inter, Arial, sans-serif" font-size="18" fill="#FEF3C7" text-anchor="middle">• Traditional Mangalsutra Sets</text>
+  <text x="300" y="474" font-family="Inter, Arial, sans-serif" font-size="18" fill="#FEF3C7" text-anchor="middle">• Bridal Necklace &amp; Bangles</text>
+  <text x="300" y="514" font-family="Inter, Arial, sans-serif" font-size="18" fill="#FEF3C7" text-anchor="middle">• 0% Making on Select Jewellery</text>
+  <text x="300" y="554" font-family="Inter, Arial, sans-serif" font-size="18" fill="#FEF3C7" text-anchor="middle">• Trusted Since 1995</text>
+  <rect x="120" y="660" width="360" height="58" rx="29" fill="#FFFFFF"/>
+  <text x="300" y="696" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#92400E" text-anchor="middle">Visit Showroom • Solapur</text>
+  <text x="300" y="772" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#FEF3C7" text-anchor="middle">Main Sarafa Bazaar • 10 AM – 8 PM</text>
+</svg>

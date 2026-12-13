@@ -13,12 +13,19 @@ import type {
 } from '../types/models';
 import { apiClient } from './apiClient';
 
+export interface AdvertisementItem {
+  id: number;
+  title: string;
+  imageUrl: string;
+}
+
 interface StoreState {
   role: UserRole | null;
   currentUser: ProfileModel | null;
   grooms: ProfileModel[];
   brides: ProfileModel[];
   sharedProfiles: ProfileModel[];
+  advertisements: AdvertisementItem[];
   requests: MatchRequestModel[];
   payments: PaymentRecord[];
   notifications: NotificationItem[];
@@ -217,6 +224,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [requests, setRequests] = useState<MatchRequestModel[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [advertisements, setAdvertisements] = useState<AdvertisementItem[]>([]);
   const [subscription, setSubscription] =
     useState<SubscriptionSummary>(DEFAULT_SUBSCRIPTION);
   const [company, setCompany] = useState<CompanyDetails>(DEFAULT_COMPANY);
@@ -233,7 +241,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setLastError(null);
 
     try {
-      const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes] =
+      const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes, adsRes] =
         await Promise.all([
           apiClient.get<Record<string, unknown>>('/api/profiles/me'),
           apiClient.get<Record<string, unknown>[]>('/api/subscriptions/me'),
@@ -260,9 +268,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           apiClient
             .get<Record<string, unknown>[]>('/api/shared-profiles/me')
             .catch(() => [] as Record<string, unknown>[]),
+          apiClient
+            .get<Record<string, unknown>[]>('/api/advertisements')
+            .catch(() => [] as Record<string, unknown>[]),
         ]);
 
       setCurrentUser(profileFromJson(meRes));
+
+      const adsList = Array.isArray(adsRes) ? adsRes : [];
+      setAdvertisements(
+        adsList
+          .map((item) => ({
+            id: Number(item.id || 0),
+            title: String(item.title || '').trim(),
+            imageUrl: String(item.image_url || '').trim(),
+          }))
+          .filter((a) => a.imageUrl.length > 0)
+      );
 
       // Subscription summary
       const subsList = Array.isArray(subsRes) ? subsRes : [];
@@ -682,6 +704,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setRequests([]);
     setPayments([]);
     setNotifications([]);
+    setAdvertisements([]);
     setSubscription(DEFAULT_SUBSCRIPTION);
     setLastError(null);
   }, []);
@@ -694,6 +717,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         grooms,
         brides,
         sharedProfiles,
+        advertisements,
         requests,
         payments,
         notifications,
