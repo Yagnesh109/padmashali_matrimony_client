@@ -899,7 +899,7 @@ export const MyProfilePage: React.FC<{
         title="1. Basic Details"
         rows={[
           ['Name', p.fullName],
-          ['Gender', p.role === 'BRIDE' ? 'Bride' : 'Groom'],
+          ['Gender', p.role === 'BRIDE' ? 'Female' : 'Male'],
           ['Date of Birth', p.dob ? `${p.dob} (${p.age} yrs)` : `${p.age} yrs`],
           ['Height', p.height],
           ['Marital Status', p.maritalStatus],

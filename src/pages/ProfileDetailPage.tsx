@@ -142,7 +142,7 @@ export const ProfileDetailPage: React.FC<{
         title="1. Basic Details"
         rows={[
           ['Name', profile.fullName],
-          ['Gender', profile.role === 'BRIDE' ? 'Bride' : 'Groom'],
+          ['Gender', profile.role === 'BRIDE' ? 'Female' : 'Male'],
           ['Date of Birth', profile.dob ? `${profile.dob} (${profile.age} yrs)` : `${profile.age} yrs`],
           ['Height', profile.height],
           ['Marital Status', profile.maritalStatus],
