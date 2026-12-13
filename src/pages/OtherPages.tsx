@@ -220,15 +220,15 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
         >
           <Shield size={18} color="#0284C7" />
           <span style={{ fontSize: 15.5, fontWeight: 700, color: '#0F172A' }}>
-            Terms &amp; Conditions
+            {tr('Terms & Conditions')}
           </span>
         </div>
         <div style={{ padding: 18, fontSize: 13.5, lineHeight: 1.6, color: '#475569', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div>
-            Accounts are created and verified by Padmashali Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.
+            {tr('Accounts are created and verified by Padmashali Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.')}
           </div>
           <div style={{ fontWeight: 600, color: '#0F172A' }}>
-            Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.
+            {tr('Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.')}
           </div>
         </div>
       </div>
@@ -272,7 +272,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
               {tr('Privacy Policy')}
             </div>
             <div style={{ fontSize: 12.5, color: '#0284C7', marginTop: 2 }}>
-              View Privacy Policy for {currentUser?.fullName || 'Member'}
+              {tr('View Privacy Policy for')} {currentUser?.fullName || tr('Member')}
             </div>
           </div>
         </div>
@@ -291,7 +291,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
           fontSize: 12.5,
         }}
       >
-        <span>Made with</span>
+        <span>{tr('Made with')}</span>
         <img
           src="/images/bitnology_logo.png"
           alt="Bitnology"

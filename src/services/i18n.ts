@@ -250,6 +250,12 @@ const MR_DICT: Record<string, string> = {
   'Privacy Policy': 'गोपनीयता धोरण',
   'Terms & Conditions': 'अटी व शर्ती',
   'Open in Browser': 'ब्राउझरमध्ये उघडा',
+  'Accounts are created and verified by Padmashali Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.':
+    'खाती पद्मशाली मॅट्रिमोनी ऍडमिनद्वारे तयार आणि पडताळली जातात. सदस्यता ठरलेल्या कालावधीसाठी विवाह जुळवणी प्रवेश देते. प्रोफाइल फोटो आणि कौटुंबिक तपशील पूर्णपणे गोपनीय असतात.',
+  'Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.':
+    'वधू आणि वर यांच्यात परस्पर संमती झाल्यानंतर, वराला ₹११,००० आणि वधूला ₹५,००० विवाह जुळवणी शुल्क म्हणून ऍडमिनकडे भरावे लागेल.',
+  'View Privacy Policy for': 'यांच्यासाठी गोपनीयता धोरण पहा:',
+  'Member': 'सदस्य',
 };
 
 let currentLang: LangCode =
