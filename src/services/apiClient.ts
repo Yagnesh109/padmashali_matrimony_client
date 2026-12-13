@@ -89,7 +89,20 @@ class ClientApiClient {
       if (data && typeof data === 'object' && 'detail' in data) {
         const d = (data as { detail: unknown }).detail;
         if (typeof d === 'string') return d;
-        if (Array.isArray(d)) return d.map(String).join(', ');
+        if (Array.isArray(d)) {
+          return d
+            .map((item) => {
+              if (typeof item === 'string') return item;
+              if (item && typeof item === 'object' && 'msg' in item) {
+                return String((item as { msg: unknown }).msg);
+              }
+              return JSON.stringify(item);
+            })
+            .join(', ');
+        }
+        if (d && typeof d === 'object' && 'msg' in d) {
+          return String((d as { msg: unknown }).msg);
+        }
       }
     } catch {
       // ignore parse failure
