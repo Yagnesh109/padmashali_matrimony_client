@@ -57,7 +57,7 @@ const DEFAULT_SUBSCRIPTION: SubscriptionSummary = {
 };
 
 const DEFAULT_COMPANY: CompanyDetails = {
-  companyName: 'Padmashali Matrimony',
+  companyName: 'Namo Matrimony',
   phone: '',
   address: '',
   email: '',
@@ -348,7 +348,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       const comp = Object.keys(compRes).length > 0 ? compRes : legalComp;
       const links = (legalRes.app_links as Record<string, unknown> | undefined) || {};
       setCompany({
-        companyName: String(comp.company_name || legalComp.company_name || 'Padmashali Matrimony'),
+        companyName: String(comp.company_name || legalComp.company_name || 'Namo Matrimony'),
         phone: String(comp.contact_phone || legalComp.contact_phone || ''),
         address: String(comp.address || legalComp.address || ''),
         email: String(comp.contact_email || legalComp.contact_email || ''),

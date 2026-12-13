@@ -78,7 +78,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* Padmashali Matrimony Contact Card */}
+      {/* Namo Matrimony Contact Card */}
       <div
         style={{
           background: '#ffffff',
@@ -98,7 +98,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
           }}
         >
           <span style={{ fontSize: 16.5, fontWeight: 800, color: '#0F172A' }}>
-            {tr('Padmashali Matrimony')}
+            {tr('Namo Matrimony')}
           </span>
           <span
             style={{
@@ -225,7 +225,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
         </div>
         <div style={{ padding: 18, fontSize: 13.5, lineHeight: 1.6, color: '#475569', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div>
-            {tr('Accounts are created and verified by Padmashali Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.')}
+            {tr('Accounts are created and verified by Namo Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.')}
           </div>
           <div style={{ fontWeight: 600, color: '#0F172A' }}>
             {tr('Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.')}
@@ -346,15 +346,15 @@ export const PrivacyPolicyPage: React.FC = () => {
 
   const rawPolicy = (company.privacyPolicy || '').trim();
   const sanitizedPolicy =
-    company.companyName && company.companyName !== 'Padmashali Matrimony'
-      ? rawPolicy.replaceAll(company.companyName, 'Padmashali Matrimony')
+    company.companyName && company.companyName !== 'Namo Matrimony'
+      ? rawPolicy.replaceAll(company.companyName, 'Namo Matrimony')
       : rawPolicy;
 
   const fallbackSections: { heading: string | null; lines: string[] }[] = [
     {
       heading: '1. Information We Collect',
       lines: [
-        'Padmashali Matrimony collects personal, family, educational, career, and contact details that you provide during registration and profile updates.',
+        'Namo Matrimony collects personal, family, educational, career, and contact details that you provide during registration and profile updates.',
       ],
     },
     {
@@ -366,7 +366,7 @@ export const PrivacyPolicyPage: React.FC = () => {
     {
       heading: '3. Data Protection & Contact',
       lines: [
-        'For any account updates, deletion requests, or privacy questions, please contact the Padmashali Matrimony admin team listed on the Info page.',
+        'For any account updates, deletion requests, or privacy questions, please contact the Namo Matrimony admin team listed on the Info page.',
       ],
     },
   ];
@@ -431,7 +431,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               letterSpacing: -0.2,
             }}
           >
-            Padmashali Matrimony
+            Namo Matrimony
           </span>
         </div>
         <a
@@ -525,7 +525,7 @@ export const PrivacyPolicyPage: React.FC = () => {
             lineHeight: 1.55,
           }}
         >
-          When you use Padmashali Matrimony, you&apos;re trusting us with your information. We understand this is a big responsibility and work hard to protect your data.
+          When you use Namo Matrimony, you&apos;re trusting us with your information. We understand this is a big responsibility and work hard to protect your data.
         </p>
       </div>
 

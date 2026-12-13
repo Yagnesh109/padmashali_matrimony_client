@@ -1,7 +1,7 @@
 {
-  "name": "Padmashali Matrimony",
-  "short_name": "Matrimony",
-  "description": "Trusted matrimonial matchmaking for the Padmashali community.",
+  "name": "Namo Matrimony",
+  "short_name": "Namo Matrimony",
+  "description": "Trusted matrimonial matchmaking by Namo Matrimony.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

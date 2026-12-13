@@ -266,7 +266,7 @@ export const SplashScreen: React.FC = () => {
             textAlign: 'center',
           }}
         >
-          Padmashali Matrimony
+          Namo Matrimony
         </div>
         <div
           style={{

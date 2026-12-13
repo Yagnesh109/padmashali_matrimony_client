@@ -60,7 +60,7 @@ export const ConsentPage: React.FC<{
           }}
         >
           <p style={{ marginTop: 0 }}>
-            Welcome to <strong>Padmashali Matrimony</strong>. By accessing and using this platform, you agree to the following terms:
+            Welcome to <strong>Namo Matrimony</strong>. By accessing and using this platform, you agree to the following terms:
           </p>
           <ul style={{ paddingLeft: 18, margin: 0 }}>
             <li>All profile details and documents provided are accurate and genuine.</li>

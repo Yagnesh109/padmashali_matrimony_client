@@ -72,7 +72,7 @@ export const LoginPage: React.FC<{
         >
           <img
             src="/images/app_logo.png"
-            alt="Padmashali Matrimony"
+            alt="Namo Matrimony"
             style={{
               height: 290,
               objectFit: 'contain',
@@ -105,7 +105,7 @@ export const LoginPage: React.FC<{
               textAlign: 'center',
             }}
           >
-            {tr('Padmashali Matrimony')}
+            {tr('Namo Matrimony')}
           </h1>
           <div
             style={{
