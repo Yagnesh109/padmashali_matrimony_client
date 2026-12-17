@@ -341,8 +341,9 @@ export const MyProfilePage: React.FC<{
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
             {lockedField('Name', p.fullName)}
             {lockedField('Date of Birth', p.dob ? `${p.dob} (${p.age} yrs)` : `${p.age} yrs`)}
-            {lockedField('Mobile Number', p.phone)}
-            {lockedField('WhatsApp Number', p.whatsappNumber)}
+            {lockedField('Phone 1', p.phone)}
+            {lockedField('Phone 2', p.phone2)}
+            {lockedField('Phone 3', p.phone3)}
           </div>
         </div>
 
@@ -945,8 +946,9 @@ export const MyProfilePage: React.FC<{
       <ProfileBlock
         title="6. Contact & Address"
         rows={[
-          ['Mobile Number', p.phone],
-          ['WhatsApp Number', p.whatsappNumber],
+          ['Phone 1', p.phone],
+          ['Phone 2', p.phone2],
+          ['Phone 3', p.phone3],
           ['Address', p.addressLine],
           ['City', p.city],
           ['State', p.state],

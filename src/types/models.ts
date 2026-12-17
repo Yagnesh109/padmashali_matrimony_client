@@ -30,6 +30,8 @@ export interface ProfileModel {
   placeOfBirth: string;
   rashi: string;
   phone: string;
+  phone2: string;
+  phone3: string;
   whatsappNumber: string;
   addressLine: string;
   city: string;

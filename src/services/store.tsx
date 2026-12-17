@@ -171,6 +171,8 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     placeOfBirth: String(horoscope.place_of_birth || ''),
     rashi: String(horoscope.rashi || ''),
     phone: String(json.contact_number || ''),
+    phone2: String(json.contact_number_2 || ''),
+    phone3: String(json.contact_number_3 || ''),
     whatsappNumber: String(json.whatsapp_number || ''),
     addressLine: String(address.full_address || ''),
     city: String(address.city || ''),

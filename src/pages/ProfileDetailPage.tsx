@@ -294,8 +294,9 @@ export const ProfileDetailPage: React.FC<{
         <InfoSection
           title="6. Contact & Address"
           rows={[
-            ['Mobile Number', profile.phone],
-            ['WhatsApp Number', profile.whatsappNumber],
+            ['Phone 1', profile.phone],
+            ['Phone 2', profile.phone2],
+            ['Phone 3', profile.phone3],
             ['Address', profile.addressLine],
             ['City', profile.city],
             ['State', profile.state],
