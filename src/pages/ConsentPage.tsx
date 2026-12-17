@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, FileText } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileText, Shield } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
 
 export const ConsentPage: React.FC<{
   onAccepted: () => void;
-  onLogout: () => void;
-}> = ({ onAccepted, onLogout }) => {
+  onLogout?: () => void;
+}> = ({ onAccepted }) => {
   const { tr } = useLanguage();
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadingLegal, setLoadingLegal] = useState(true);
   const [termsText, setTermsText] = useState('');
+  const [privacyText, setPrivacyText] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,7 +22,9 @@ export const ConsentPage: React.FC<{
       .then((data) => {
         if (!active) return;
         const terms = String(data.terms_and_conditions || '').trim();
+        const privacy = String(data.privacy_policy || '').trim();
         if (terms) setTermsText(terms);
+        if (privacy) setPrivacyText(privacy);
       })
       .catch(() => {
         // Fallback to default content below if fetch fails
@@ -102,6 +105,67 @@ export const ConsentPage: React.FC<{
           )}
         </div>
 
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            marginBottom: 8,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Shield size={18} color="#0284C7" />
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0C4A6E' }}>
+              {tr('Privacy Policy')}
+            </h3>
+          </div>
+          <a
+            href={`${apiClient.baseUrl}/privacy-policy`}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: '#0284C7',
+              textDecoration: 'none',
+            }}
+          >
+            <span>{tr('View Privacy Policy')}</span>
+            <ExternalLink size={13} />
+          </a>
+        </div>
+
+        <div
+          style={{
+            background: '#F8FAFC',
+            border: '1px solid #E2E8F0',
+            borderRadius: 12,
+            padding: 12,
+            maxHeight: 160,
+            overflowY: 'auto',
+            fontSize: 12.5,
+            lineHeight: 1.55,
+            color: '#475569',
+            marginBottom: 16,
+          }}
+        >
+          {loadingLegal ? (
+            <div style={{ color: '#64748B', padding: '8px 0' }}>
+              {tr('Loading Privacy Policy...')}
+            </div>
+          ) : privacyText ? (
+            <div style={{ whiteSpace: 'pre-wrap' }}>{privacyText}</div>
+          ) : (
+            <div>
+              {tr('Your profile information and biodata are used solely to facilitate genuine matrimonial matchmaking within the community. We do not sell or share your personal data with third-party advertisers.')}
+            </div>
+          )}
+        </div>
+
         <label
           style={{
             display: 'flex',
@@ -126,20 +190,16 @@ export const ConsentPage: React.FC<{
           <div style={{ color: '#DC2626', fontSize: 13, marginBottom: 12 }}>{error}</div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-          <button type="button" className="btn btn-outline" onClick={onLogout} disabled={busy}>
-            {tr('Logout')}
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={!checked || busy}
-            onClick={handleAccept}
-          >
-            <CheckCircle2 size={17} />
-            <span>{busy ? '...' : tr('Continue')}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={!checked || busy}
+          onClick={handleAccept}
+          style={{ width: '100%' }}
+        >
+          <CheckCircle2 size={17} />
+          <span>{busy ? '...' : tr('Continue')}</span>
+        </button>
       </div>
     </div>
   );

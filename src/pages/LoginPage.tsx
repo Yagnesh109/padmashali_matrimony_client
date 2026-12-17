@@ -27,7 +27,7 @@ export const LoginPage: React.FC<{
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
-      setError(tr('Please enter both birth date and unique ID.'));
+      setError(tr('Please enter both unique ID and birth date.'));
       return;
     }
     setError(null);
@@ -131,6 +131,28 @@ export const LoginPage: React.FC<{
           >
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ position: 'relative' }}>
+                <User
+                  size={19}
+                  color="#1B2778"
+                  style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+                />
+                <input
+                  type="text"
+                  className="input-field"
+                  style={{
+                    paddingLeft: 42,
+                    borderRadius: 14,
+                    borderColor: '#DCE3F4',
+                    background: '#FFFFFF',
+                  }}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder={tr('Unique ID')}
+                  autoComplete="username"
+                />
+              </div>
+
+              <div style={{ position: 'relative' }}>
                 <Calendar
                   size={19}
                   color="#1B2778"
@@ -226,28 +248,6 @@ export const LoginPage: React.FC<{
                 >
                   {showPass ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
-              </div>
-
-              <div style={{ position: 'relative' }}>
-                <User
-                  size={19}
-                  color="#1B2778"
-                  style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
-                />
-                <input
-                  type="text"
-                  className="input-field"
-                  style={{
-                    paddingLeft: 42,
-                    borderRadius: 14,
-                    borderColor: '#DCE3F4',
-                    background: '#FFFFFF',
-                  }}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder={tr('Unique ID')}
-                  autoComplete="username"
-                />
               </div>
 
               {error && (

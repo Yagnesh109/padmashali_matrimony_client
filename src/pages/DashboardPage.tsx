@@ -313,7 +313,7 @@ const PaginatedGrid: React.FC<{
       {extraFooter}
 
       {ads.length > 0 && (
-        <div style={{ marginTop: 22, maxWidth: 420, marginLeft: 'auto', marginRight: 'auto' }}>
+        <div className="profile-grid" style={{ marginTop: 22 }}>
           <AdPosterCard ads={ads} onZoom={(ad) => setZoomAd(ad)} />
         </div>
       )}
