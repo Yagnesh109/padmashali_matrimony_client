@@ -100,9 +100,10 @@ const AdPosterCard: React.FC<{
                 width: 30,
                 height: 30,
                 borderRadius: '50%',
-                border: 'none',
-                background: 'rgba(15, 23, 42, 0.45)',
+                background: 'rgba(15, 23, 42, 0.85)',
                 color: '#FFFFFF',
+                border: '1px solid rgba(255, 255, 255, 0.25)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -126,9 +127,10 @@ const AdPosterCard: React.FC<{
                 width: 30,
                 height: 30,
                 borderRadius: '50%',
-                border: 'none',
-                background: 'rgba(15, 23, 42, 0.45)',
+                background: 'rgba(15, 23, 42, 0.85)',
                 color: '#FFFFFF',
+                border: '1px solid rgba(255, 255, 255, 0.25)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -220,9 +222,6 @@ const PaginatedGrid: React.FC<{
             onClick={() => onSelect(profile)}
           />
         ))}
-        {ads.length > 0 && (
-          <AdPosterCard ads={ads} onZoom={(ad) => setZoomAd(ad)} />
-        )}
       </div>
 
       {zoomAd && (
@@ -312,6 +311,12 @@ const PaginatedGrid: React.FC<{
       )}
 
       {extraFooter}
+
+      {ads.length > 0 && (
+        <div style={{ marginTop: 22, maxWidth: 420, marginLeft: 'auto', marginRight: 'auto' }}>
+          <AdPosterCard ads={ads} onZoom={(ad) => setZoomAd(ad)} />
+        </div>
+      )}
     </div>
   );
 };

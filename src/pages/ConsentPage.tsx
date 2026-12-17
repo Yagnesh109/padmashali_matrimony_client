@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, FileText } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
@@ -10,7 +10,29 @@ export const ConsentPage: React.FC<{
   const { tr } = useLanguage();
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loadingLegal, setLoadingLegal] = useState(true);
+  const [termsText, setTermsText] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .getPublicLegal()
+      .then((data) => {
+        if (!active) return;
+        const terms = String(data.terms_and_conditions || '').trim();
+        if (terms) setTermsText(terms);
+      })
+      .catch(() => {
+        // Fallback to default content below if fetch fails
+      })
+      .finally(() => {
+        if (active) setLoadingLegal(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleAccept = async () => {
     if (!checked || busy) return;
@@ -59,15 +81,25 @@ export const ConsentPage: React.FC<{
             marginBottom: 16,
           }}
         >
-          <p style={{ marginTop: 0 }}>
-            Welcome to <strong>Namo Matrimony</strong>. By accessing and using this platform, you agree to the following terms:
-          </p>
-          <ul style={{ paddingLeft: 18, margin: 0 }}>
-            <li>All profile details and documents provided are accurate and genuine.</li>
-            <li>Contact details and photos shared here are strictly for genuine matrimonial purposes.</li>
-            <li>Misuse, harassment, or sharing member information with unauthorized third parties is prohibited.</li>
-            <li>Membership fees paid are non-refundable and subject to platform guidelines.</li>
-          </ul>
+          {loadingLegal ? (
+            <div style={{ color: '#64748B', padding: '12px 0' }}>
+              {tr('Loading Terms & Conditions...')}
+            </div>
+          ) : termsText ? (
+            <div style={{ whiteSpace: 'pre-wrap' }}>{termsText}</div>
+          ) : (
+            <>
+              <p style={{ marginTop: 0 }}>
+                Welcome to <strong>Namo Matrimony</strong>. By accessing and using this platform, you agree to the following terms:
+              </p>
+              <ul style={{ paddingLeft: 18, margin: 0 }}>
+                <li>All profile details and documents provided are accurate and genuine.</li>
+                <li>Contact details and photos shared here are strictly for genuine matrimonial purposes.</li>
+                <li>Misuse, harassment, or sharing member information with unauthorized third parties is prohibited.</li>
+                <li>Membership fees paid are non-refundable and subject to platform guidelines.</li>
+              </ul>
+            </>
+          )}
         </div>
 
         <label

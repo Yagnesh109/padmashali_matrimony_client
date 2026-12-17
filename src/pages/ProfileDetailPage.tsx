@@ -305,20 +305,32 @@ export const ProfileDetailPage: React.FC<{
       )}
 
       {!fullAccess && (
-        <a
-          href={`tel:${contactPhone.trim()}`}
-          className="btn btn-primary"
-          style={{
-            width: '100%',
-            padding: '13px 16px',
-            fontSize: 15,
-            fontWeight: 700,
-            textDecoration: 'none',
-          }}
-        >
-          <Phone size={18} />
-          <span>{tr('Contact Admin')}</span>
-        </a>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            style={{
+              textAlign: 'center',
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#475569',
+            }}
+          >
+            {tr('For more details, contact Admin')}
+          </div>
+          <a
+            href={`tel:${contactPhone.trim()}`}
+            className="btn btn-primary"
+            style={{
+              width: '100%',
+              padding: '13px 16px',
+              fontSize: 15,
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
+          >
+            <Phone size={18} />
+            <span>{tr('Contact Admin')}</span>
+          </a>
+        </div>
       )}
 
       {gallery && (

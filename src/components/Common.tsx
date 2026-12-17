@@ -138,8 +138,9 @@ export const FullScreenGalleryModal: React.FC<{
               style={{
                 position: 'absolute',
                 left: 8,
-                background: 'rgba(255,255,255,0.2)',
-                border: 0,
+                background: 'rgba(15, 23, 42, 0.88)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
                 borderRadius: 999,
                 width: 40,
                 height: 40,
@@ -171,8 +172,9 @@ export const FullScreenGalleryModal: React.FC<{
               style={{
                 position: 'absolute',
                 right: 8,
-                background: 'rgba(255,255,255,0.2)',
-                border: 0,
+                background: 'rgba(15, 23, 42, 0.88)',
+                border: '1px solid rgba(255, 255, 255, 0.28)',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
                 borderRadius: 999,
                 width: 40,
                 height: 40,
