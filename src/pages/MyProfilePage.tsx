@@ -3,6 +3,8 @@ import {
   Edit3,
   FileText,
   Lock,
+  Plus,
+  RotateCw,
   Star,
   Trash2,
   Upload,
@@ -29,6 +31,20 @@ const RASHI_OPTIONS = [
   'Kumbha (Aquarius)',
   'Meena (Pisces)',
   'Unknown',
+];
+
+const MARITAL_STATUS_OPTIONS = [
+  'Unmarried',
+  'Remarriage',
+  'Divorced',
+  'Widow',
+];
+
+const DEFAULT_KNOWN_LANGUAGES = [
+  'Telugu',
+  'Marathi',
+  'Hindi',
+  'English',
 ];
 
 const MOTHER_TONGUE_OPTIONS = [
@@ -112,6 +128,8 @@ export const MyProfilePage: React.FC<{
   const [motherTongue, setMotherTongue] = useState('Telugu');
   const [customMotherTongue, setCustomMotherTongue] = useState('');
   const [knownLanguages, setKnownLanguages] = useState('');
+  const [customLanguageInput, setCustomLanguageInput] = useState('');
+  const [extraLanguages, setExtraLanguages] = useState<string[]>([]);
   const [religion, setReligion] = useState('');
   const [caste, setCaste] = useState('');
   const [gotra, setGotra] = useState('');
@@ -144,12 +162,22 @@ export const MyProfilePage: React.FC<{
     const m = p.height.match(/(\d+)\s*ft\s*(\d+)/i);
     setFeet(m ? Number(m[1]) : 5);
     setInches(m ? Number(m[2]) : 5);
-    setMaritalStatus(p.maritalStatus || 'Never Married');
+    const rawMarital = (p.maritalStatus || '').trim();
+    setMaritalStatus(
+      MARITAL_STATUS_OPTIONS.includes(rawMarital) ? rawMarital : 'Unmarried'
+    );
     const rawMt = p.motherTongue.trim();
     const knownMt = !rawMt || (MOTHER_TONGUE_OPTIONS.includes(rawMt) && rawMt !== 'Other');
     setMotherTongue(knownMt ? rawMt || 'Telugu' : 'Other');
     setCustomMotherTongue(knownMt ? '' : rawMt);
-    setKnownLanguages(p.knownLanguages);
+    const parsedLangs = (p.knownLanguages || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const extras = parsedLangs.filter((l) => !DEFAULT_KNOWN_LANGUAGES.includes(l));
+    setExtraLanguages(extras);
+    setCustomLanguageInput('');
+    setKnownLanguages(parsedLangs.join(', '));
     setReligion(p.religion);
     setCaste(p.caste);
     setGotra(p.gotra);
@@ -234,6 +262,14 @@ export const MyProfilePage: React.FC<{
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    const selectedLangs = knownLanguages
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (selectedLangs.length === 0) {
+      onToast('Please select at least one known language.');
+      return;
+    }
     if (income && (Number.isNaN(Number(income)) || Number(income) < 0)) {
       onToast('Enter a valid non-negative income.');
       return;
@@ -370,7 +406,7 @@ export const MyProfilePage: React.FC<{
           <div>
             <label style={labelStyle}>{tr('Marital Status')}</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
-              {['Never Married', 'Divorced', 'Widowed', 'Awaiting divorce'].map((option) => {
+              {MARITAL_STATUS_OPTIONS.map((option) => {
                 const selected = maritalStatus === option;
                 return (
                   <button
@@ -395,17 +431,94 @@ export const MyProfilePage: React.FC<{
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <div>
-              <label style={labelStyle}>{tr('Mother Tongue')}</label>
-              <select className="input-field" value={motherTongue} onChange={(e) => setMotherTongue(e.target.value)}>
-                {MOTHER_TONGUE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
-            </div>
-            <div>
-              <label style={labelStyle}>{tr('Known Languages')}</label>
-              <input className="input-field" value={knownLanguages} onChange={(e) => setKnownLanguages(e.target.value)} />
-            </div>
+          <div>
+            <label style={labelStyle}>{tr('Mother Tongue')}</label>
+            <select className="input-field" value={motherTongue} onChange={(e) => setMotherTongue(e.target.value)}>
+              {MOTHER_TONGUE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={labelStyle}>{tr('Known Languages')} *</label>
+            {(() => {
+              const selectedSet = new Set(
+                knownLanguages
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              );
+              const allLangs = [...DEFAULT_KNOWN_LANGUAGES, ...extraLanguages];
+              const toggleLang = (lang: string) => {
+                const next = new Set(selectedSet);
+                if (next.has(lang)) next.delete(lang);
+                else next.add(lang);
+                setKnownLanguages(Array.from(next).join(', '));
+              };
+              const addCustomLang = () => {
+                const cleaned = customLanguageInput.trim();
+                if (!cleaned) return;
+                if (!allLangs.some((l) => l.toLowerCase() === cleaned.toLowerCase())) {
+                  setExtraLanguages((prev) => [...prev, cleaned]);
+                }
+                const next = new Set(selectedSet);
+                next.add(cleaned);
+                setKnownLanguages(Array.from(next).join(', '));
+                setCustomLanguageInput('');
+              };
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                    {allLangs.map((lang) => (
+                      <label
+                        key={lang}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '6px 12px',
+                          borderRadius: 999,
+                          border: selectedSet.has(lang) ? '1.5px solid #0284C7' : '1px solid #CBD5E1',
+                          background: selectedSet.has(lang) ? '#E0F2FE' : '#FFFFFF',
+                          color: selectedSet.has(lang) ? '#0C4A6E' : '#334155',
+                          fontSize: 13,
+                          fontWeight: selectedSet.has(lang) ? 600 : 500,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedSet.has(lang)}
+                          onChange={() => toggleLang(lang)}
+                        />
+                        <span>{lang}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input
+                      className="input-field"
+                      placeholder="Add other language"
+                      value={customLanguageInput}
+                      onChange={(e) => setCustomLanguageInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          addCustomLang();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={addCustomLang}
+                      style={{ whiteSpace: 'nowrap', padding: '0 12px' }}
+                    >
+                      <Plus size={15} />
+                      <span>Add</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
           {motherTongue === 'Other' && (
             <div>
@@ -576,9 +689,9 @@ export const MyProfilePage: React.FC<{
             flexShrink: 0,
           }}
         >
-          {personalPhotos[0] || biodataUrl ? (
+          {p.photos[p.primaryPhotoIndex] || personalPhotos[0] || biodataUrl ? (
             <img
-              src={personalPhotos[0] || biodataUrl}
+              src={p.photos[p.primaryPhotoIndex] || personalPhotos[0] || biodataUrl}
               alt={p.fullName}
               style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
             />

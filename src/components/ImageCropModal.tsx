@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, RotateCcw, X } from 'lucide-react';
+import { Check, RotateCcw, RotateCw, X } from 'lucide-react';
 
 interface CropRect {
   left: number;
@@ -109,6 +109,33 @@ export const ImageCropModal: React.FC<{
     dragStartRef.current = null;
   };
 
+  const handleRotate = () => {
+    const img = imgRef.current;
+    if (!img || !imgSize || busy) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = imgSize.h;
+    canvas.height = imgSize.w;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, -imgSize.w / 2, -imgSize.h / 2);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const nextUrl = URL.createObjectURL(blob);
+        setImgUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return nextUrl;
+        });
+        setImgSize({ w: canvas.width, h: canvas.height });
+        setCrop({ left: 0.05, top: 0.05, right: 0.95, bottom: 0.95 });
+      },
+      'image/jpeg',
+      0.92
+    );
+  };
+
   const handleConfirm = async () => {
     const img = imgRef.current;
     if (!img || !imgSize || busy) return;
@@ -193,6 +220,27 @@ export const ImageCropModal: React.FC<{
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            type="button"
+            disabled={busy || !imgSize}
+            onClick={handleRotate}
+            title="Rotate 90°"
+            style={{
+              background: 'rgba(255,255,255,0.1)',
+              border: 0,
+              color: '#FFFFFF',
+              borderRadius: 8,
+              padding: '7px 10px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: 13,
+            }}
+          >
+            <RotateCw size={15} />
+            <span>Rotate</span>
+          </button>
           <button
             type="button"
             onClick={() => setCrop({ left: 0.05, top: 0.05, right: 0.95, bottom: 0.95 })}

@@ -83,7 +83,30 @@ class ClientApiClient {
     return url.toString();
   }
 
+  private toFriendlyError(err: unknown): ApiException {
+    if (err instanceof ApiException) return err;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return new ApiException(
+        'No internet connection. Please check your network and try again.'
+      );
+    }
+    if (err instanceof Error && err.name === 'AbortError') {
+      return new ApiException(
+        'Connection is too slow or timed out. Please check your internet and try again.'
+      );
+    }
+    return new ApiException(
+      'Unable to reach the server right now. Please check your internet connection or try again shortly.'
+    );
+  }
+
   private async extractError(resp: Response): Promise<string> {
+    if (resp.status === 502 || resp.status === 503 || resp.status === 504) {
+      return 'The server is temporarily unavailable. Please try again in a moment.';
+    }
+    if (resp.status >= 500) {
+      return 'Something went wrong on the server. Please try again later.';
+    }
     try {
       const data = await resp.json();
       if (data && typeof data === 'object' && 'detail' in data) {
@@ -111,14 +134,19 @@ class ClientApiClient {
   }
 
   async login(username: string, password: string): Promise<UserRole> {
-    const resp = await fetch(this.buildUrl('/api/auth/login'), {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ username, password }),
-    });
+    let resp: Response;
+    try {
+      resp = await fetch(this.buildUrl('/api/auth/login'), {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+    } catch (err) {
+      throw this.toFriendlyError(err);
+    }
     if (!resp.ok) {
       throw new ApiException(await this.extractError(resp), resp.status);
     }
@@ -261,12 +289,17 @@ class ClientApiClient {
       });
     };
 
-    let resp = await doFetch();
-    if (resp.status === 401 && retryOn401 && this.refreshToken) {
-      const refreshed = await this.tryRefreshSession();
-      if (refreshed) {
-        resp = await doFetch();
+    let resp: Response;
+    try {
+      resp = await doFetch();
+      if (resp.status === 401 && retryOn401 && this.refreshToken) {
+        const refreshed = await this.tryRefreshSession();
+        if (refreshed) {
+          resp = await doFetch();
+        }
       }
+    } catch (err) {
+      throw this.toFriendlyError(err);
     }
 
     if (resp.ok) {
@@ -318,12 +351,17 @@ class ClientApiClient {
       });
     };
 
-    let resp = await doUpload();
-    if (resp.status === 401 && this.refreshToken) {
-      const refreshed = await this.tryRefreshSession();
-      if (refreshed) {
-        resp = await doUpload();
+    let resp: Response;
+    try {
+      resp = await doUpload();
+      if (resp.status === 401 && this.refreshToken) {
+        const refreshed = await this.tryRefreshSession();
+        if (refreshed) {
+          resp = await doUpload();
+        }
       }
+    } catch (err) {
+      throw this.toFriendlyError(err);
     }
 
     if (resp.ok) {
