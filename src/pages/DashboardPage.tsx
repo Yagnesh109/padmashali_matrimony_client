@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
-import { ProfileCard } from '../components/Common';
+import { ProfileCard, safeMediaUrl } from '../components/Common';
 
 const PAGE_SIZE = 6;
 
@@ -17,7 +17,7 @@ const AdPosterCard: React.FC<{
     if (ads.length <= 1) return;
     const timer = window.setInterval(() => {
       setIdx((prev) => (prev + 1) % ads.length);
-    }, 4500);
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [ads.length]);
 
@@ -352,10 +352,18 @@ export const DashboardPage: React.FC<{
     return browsePool
       .filter((p) => {
         if (q) {
-          const hay = `${p.fullName} ${p.city} ${p.occupation} ${p.education}`.toLowerCase();
+          const hay = `${p.uniqueId} ${p.fullName} ${p.city} ${p.occupation} ${p.education}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
+      })
+      .sort((a, b) => {
+        const ua = (a.uniqueId || '').trim();
+        const ub = (b.uniqueId || '').trim();
+        if (!ua && !ub) return a.backendId - b.backendId;
+        if (!ua) return 1;
+        if (!ub) return -1;
+        return ua.localeCompare(ub, undefined, { numeric: true, sensitivity: 'base' });
       })
       .map((p) => ({
         profile: p,
@@ -408,7 +416,7 @@ export const DashboardPage: React.FC<{
           <PaginatedGrid
             items={filteredProfiles}
             ads={advertisements.map((a, idx) => ({
-              src: a.imageUrl,
+              src: safeMediaUrl(a.imageUrl),
               alt: a.title || `Advertisement #${idx + 1}`,
             }))}
             emptyMessage={

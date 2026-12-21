@@ -202,6 +202,23 @@ const BADGE_MAP: Record<RequestStatus, { label: string; bg: string }> = {
   CANCELLED: { label: 'Cancelled', bg: '#64748B' },
 };
 
+export function safeMediaUrl(url: string | undefined | null): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    parsed.pathname = parsed.pathname
+      .split('/')
+      .map((seg) => (seg ? encodeURIComponent(decodeURIComponent(seg)) : ''))
+      .join('/');
+    return parsed.toString();
+  } catch {
+    return encodeURI(trimmed);
+  }
+}
+
 export const ProfileCard: React.FC<{
   profile: ProfileModel;
   statusBadge?: RequestStatus;
@@ -255,7 +272,7 @@ export const ProfileCard: React.FC<{
       >
         {displayPhoto && !imgError ? (
           <img
-            src={displayPhoto}
+            src={safeMediaUrl(displayPhoto)}
             alt={profile.fullName}
             onError={() => setImgError(true)}
             style={{
@@ -311,12 +328,35 @@ export const ProfileCard: React.FC<{
         <div
           style={{
             marginTop: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 6,
             color: '#475569',
             fontSize: 12,
             fontWeight: 500,
           }}
         >
-          {profile.age} {tr('yrs')}
+          <span>{profile.age} {tr('yrs')}</span>
+          {profile.uniqueId && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '2px 8px',
+                borderRadius: 999,
+                border: '1.5px solid #0284C7',
+                background: '#F0F9FF',
+                color: '#0369A1',
+                fontSize: 11,
+                fontWeight: 800,
+                letterSpacing: 0.3,
+              }}
+            >
+              {profile.uniqueId}
+            </span>
+          )}
         </div>
       </div>
     </div>

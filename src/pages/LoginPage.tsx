@@ -27,7 +27,7 @@ export const LoginPage: React.FC<{
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
-      setError(tr('Please enter both unique ID and birth date.'));
+      setError(tr('Please enter both full name (Fname Mname Lname) and birth date.'));
       return;
     }
     setError(null);
@@ -147,7 +147,7 @@ export const LoginPage: React.FC<{
                   }}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder={tr('Unique ID')}
+                  placeholder={tr('Full Name (Fname Mname Lname)')}
                   autoComplete="username"
                 />
               </div>
