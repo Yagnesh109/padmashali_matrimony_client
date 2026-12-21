@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, Eye, EyeOff, User } from 'lucide-react';
 import { apiClient, ApiException } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
@@ -13,7 +13,43 @@ export const LoginPage: React.FC<{
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingNames, setSearchingNames] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const dateInputRef = useRef<HTMLInputElement>(null);
+  const selectedFromListRef = useRef(false);
+
+  useEffect(() => {
+    if (selectedFromListRef.current) {
+      selectedFromListRef.current = false;
+      return;
+    }
+    const q = username.trim();
+    if (!q) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setHasSearched(false);
+      setSearchingNames(false);
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      setSearchingNames(true);
+      try {
+        const names = await apiClient.searchNames(q);
+        setSuggestions(names);
+        setHasSearched(true);
+        setShowSuggestions(true);
+      } catch {
+        setSuggestions([]);
+        setHasSearched(true);
+        setShowSuggestions(true);
+      } finally {
+        setSearchingNames(false);
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [username]);
 
   const handleDatePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -147,9 +183,71 @@ export const LoginPage: React.FC<{
                   }}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  onFocus={() => {
+                    if (username.trim() && (suggestions.length > 0 || hasSearched)) {
+                      setShowSuggestions(true);
+                    }
+                  }}
+                  onBlur={() => {
+                    window.setTimeout(() => setShowSuggestions(false), 180);
+                  }}
                   placeholder={tr('Full Name (Fname Mname Lname)')}
-                  autoComplete="username"
+                  autoComplete="off"
                 />
+                {showSuggestions && username.trim() && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 4px)',
+                      left: 0,
+                      right: 0,
+                      zIndex: 30,
+                      background: '#FFFFFF',
+                      border: '1px solid #DCE3F4',
+                      borderRadius: 12,
+                      boxShadow: '0 8px 20px rgba(27, 39, 120, 0.12)',
+                      maxHeight: 200,
+                      overflowY: 'auto',
+                    }}
+                  >
+                    {searchingNames ? (
+                      <div style={{ padding: '10px 14px', fontSize: 13, color: '#64748B' }}>
+                        {tr('Searching...')}
+                      </div>
+                    ) : suggestions.length > 0 ? (
+                      suggestions.map((name) => (
+                        <button
+                          key={name}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            selectedFromListRef.current = true;
+                            setUsername(name);
+                            setSuggestions([]);
+                            setShowSuggestions(false);
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '10px 14px',
+                            border: 'none',
+                            borderBottom: '1px solid #F1F5F9',
+                            background: '#FFFFFF',
+                            color: '#0F172A',
+                            fontSize: 13.5,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {name}
+                        </button>
+                      ))
+                    ) : (
+                      <div style={{ padding: '10px 14px', fontSize: 13, color: '#64748B' }}>
+                        {tr('No record found')}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div style={{ position: 'relative' }}>

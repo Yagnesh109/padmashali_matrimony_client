@@ -425,24 +425,6 @@ export const DashboardPage: React.FC<{
                 : 'No bride profiles match your search.'
             }
             onSelect={onSelectProfile}
-            extraFooter={
-              hasMoreProfiles ? (
-                <div style={{ textAlign: 'center', marginTop: 16 }}>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={isLoadingMore}
-                    onClick={() => loadMoreProfiles()}
-                  >
-                    {isLoadingMore
-                      ? tr('Loading...')
-                      : isBride
-                      ? 'Load More Grooms'
-                      : tr('Load More Brides')}
-                  </button>
-                </div>
-              ) : null
-            }
           />
         </>
     </div>

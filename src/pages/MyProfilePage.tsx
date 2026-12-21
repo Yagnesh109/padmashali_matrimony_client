@@ -149,6 +149,9 @@ export const MyProfilePage: React.FC<{
   const [city, setCity] = useState('');
   const [stateVal, setStateVal] = useState('');
   const [country, setCountry] = useState('');
+  const [phone, setPhone] = useState('');
+  const [phone2, setPhone2] = useState('');
+  const [phone3, setPhone3] = useState('');
 
   if (!p) return null;
 
@@ -193,6 +196,9 @@ export const MyProfilePage: React.FC<{
     setBrotherDetails(p.brotherDetails);
     setSisters(p.sisters || '0');
     setSisterDetails(p.sisterDetails);
+    setPhone(p.phone || '');
+    setPhone2(p.phone2 || '');
+    setPhone3(p.phone3 || '');
     setAddressLine(p.addressLine);
     setCity(p.city);
     setStateVal(p.state);
@@ -286,6 +292,9 @@ export const MyProfilePage: React.FC<{
             ? customMotherTongue.trim() || null
             : motherTongue.trim() || null,
         known_languages: knownLanguages.trim() || null,
+        contact_number: phone.trim() || null,
+        contact_number_2: phone2.trim() || null,
+        contact_number_3: phone3.trim() || null,
         religion: religion.trim() || null,
         caste: caste.trim() || null,
         gotra: gotra.trim() || null,
@@ -375,11 +384,9 @@ export const MyProfilePage: React.FC<{
         <div className="card" style={{ padding: 18, display: 'grid', gap: 10 }}>
           <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('Locked Details')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+            {lockedField('Unique ID', p.uniqueId || '—')}
             {lockedField('Name', p.fullName)}
             {lockedField('Date of Birth', p.dob ? `${p.dob} (${p.age} yrs)` : `${p.age} yrs`)}
-            {lockedField('Phone 1', p.phone)}
-            {lockedField('Phone 2', p.phone2)}
-            {lockedField('Phone 3', p.phone3)}
           </div>
         </div>
 
@@ -632,6 +639,20 @@ export const MyProfilePage: React.FC<{
         {/* 6. Contact & Address */}
         <div className="card" style={{ padding: 18, display: 'grid', gap: 12 }}>
           <h3 style={{ margin: 0, fontSize: 15, color: '#0284C7' }}>{tr('6. Contact & Address')}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+            <div>
+              <label style={labelStyle}>{tr('Phone 1')}</label>
+              <input className="input-field" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Phone 2')}</label>
+              <input className="input-field" value={phone2} onChange={(e) => setPhone2(e.target.value)} />
+            </div>
+            <div>
+              <label style={labelStyle}>{tr('Phone 3')}</label>
+              <input className="input-field" value={phone3} onChange={(e) => setPhone3(e.target.value)} />
+            </div>
+          </div>
           <div>
             <label style={labelStyle}>{tr('Address')}</label>
             <textarea className="input-field" rows={2} value={addressLine} onChange={(e) => setAddressLine(e.target.value)} />
@@ -701,8 +722,23 @@ export const MyProfilePage: React.FC<{
         </div>
         <div style={{ flex: 1, minWidth: 180 }}>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{p.fullName}</h2>
-          <div style={{ fontSize: 13, color: '#64748B', marginTop: 4 }}>
-            {p.uniqueId || '—'} {p.city ? `• ${p.city}` : ''}
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 13, color: '#64748B', marginTop: 4 }}>
+            <span
+              style={{
+                display: 'inline-block',
+                padding: '2px 8px',
+                borderRadius: 999,
+                border: '1.5px solid #0284C7',
+                backgroundColor: '#F0F9FF',
+                color: '#0369A1',
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: '0.3px',
+              }}
+            >
+              {p.uniqueId || '—'}
+            </span>
+            {p.city ? <span>• {p.city}</span> : null}
           </div>
         </div>
         <button type="button" className="btn btn-primary" onClick={openEdit}>

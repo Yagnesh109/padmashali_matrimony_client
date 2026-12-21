@@ -133,6 +133,19 @@ class ClientApiClient {
     return `Request failed (${resp.status})`;
   }
 
+  async searchNames(query: string): Promise<string[]> {
+    const trimmed = query.trim();
+    if (!trimmed) return [];
+    const url = this.buildUrl('/api/auth/search-names', { q: trimmed });
+    const resp = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    return Array.isArray(data?.names) ? data.names.map(String) : [];
+  }
+
   async login(username: string, password: string): Promise<UserRole> {
     let resp: Response;
     try {
