@@ -693,29 +693,6 @@ export const MyProfilePage: React.FC<{
 
       {/* Profile Header Card */}
       <div className="card" style={{ padding: 18, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-        <div
-          style={{
-            width: 76,
-            height: 76,
-            borderRadius: 20,
-            background: '#E0F2FE',
-            overflow: 'hidden',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          {p.photos[p.primaryPhotoIndex] || personalPhotos[0] || biodataUrl ? (
-            <img
-              src={p.photos[p.primaryPhotoIndex] || personalPhotos[0] || biodataUrl}
-              alt={p.fullName}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
-            />
-          ) : (
-            <User size={36} color="#0284C7" />
-          )}
-        </div>
         <div style={{ flex: 1, minWidth: 180 }}>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{p.fullName}</h2>
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 13, color: '#64748B', marginTop: 4 }}>

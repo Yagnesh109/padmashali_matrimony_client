@@ -52,6 +52,7 @@ export interface ProfileModel {
   partnerLocation: string;
   aboutMe: string;
   photos: string[];
+  thumbnailPhotos?: string[];
   photoIds: number[];
   primaryPhotoIndex: number;
   kundliUrl: string;

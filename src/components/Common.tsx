@@ -228,15 +228,19 @@ export const ProfileCard: React.FC<{
   const [imgError, setImgError] = useState(false);
 
   // Slot 0 is Biodata; personal photos start at index 1 (fallback to slot 0 if only 1)
+  const thumbSource =
+    profile.thumbnailPhotos && profile.thumbnailPhotos.length > 0
+      ? profile.thumbnailPhotos
+      : profile.photos;
   const displayPhoto =
-    profile.photos.length > 1
-      ? profile.photos[
+    thumbSource.length > 1
+      ? thumbSource[
           profile.primaryPhotoIndex > 0 &&
-          profile.primaryPhotoIndex < profile.photos.length
+          profile.primaryPhotoIndex < thumbSource.length
             ? profile.primaryPhotoIndex
             : 1
         ]
-      : profile.photos[0];
+      : thumbSource[0];
 
   return (
     <div

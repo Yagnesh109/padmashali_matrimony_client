@@ -229,9 +229,17 @@ export const AppShell: React.FC<{
                   boxShadow: '0 4px 12px rgba(2, 132, 199, 0.2)',
                 }}
               >
-                {currentUser?.photos?.[currentUser?.primaryPhotoIndex ?? 0] || currentUser?.photos?.[0] ? (
+                {(currentUser?.thumbnailPhotos?.[currentUser?.primaryPhotoIndex ?? 0] ||
+                  currentUser?.thumbnailPhotos?.[0] ||
+                  currentUser?.photos?.[currentUser?.primaryPhotoIndex ?? 0] ||
+                  currentUser?.photos?.[0]) ? (
                   <img
-                    src={currentUser.photos[currentUser.primaryPhotoIndex ?? 0] || currentUser.photos[0]}
+                    src={
+                      currentUser.thumbnailPhotos?.[currentUser.primaryPhotoIndex ?? 0] ||
+                      currentUser.thumbnailPhotos?.[0] ||
+                      currentUser.photos[currentUser.primaryPhotoIndex ?? 0] ||
+                      currentUser.photos[0]
+                    }
                     alt={currentUser.fullName}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />

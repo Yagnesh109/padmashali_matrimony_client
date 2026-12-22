@@ -131,14 +131,17 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     .sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
 
   const photos: string[] = [];
+  const thumbnailPhotos: string[] = [];
   const photoIds: number[] = [];
   let primaryPhotoIndex = 0;
 
   sortedImages.forEach((img) => {
     const url = String(img.image_url || '').trim();
+    const thumbUrl = String(img.thumbnail_url || '').trim();
     if (url) {
       if (Boolean(img.is_primary)) primaryPhotoIndex = photos.length;
       photos.push(url);
+      thumbnailPhotos.push(thumbUrl || url);
       photoIds.push(Number(img.id));
     }
   });
@@ -194,6 +197,7 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     partnerLocation: String(prefs.location || ''),
     aboutMe: String(json.about_me || ''),
     photos,
+    thumbnailPhotos,
     photoIds,
     primaryPhotoIndex,
     kundliUrl,

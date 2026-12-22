@@ -59,8 +59,14 @@ export const ProfileDetailPage: React.FC<{
   const [gallery, setGallery] = useState<{ images: string[]; index: number; title: string } | null>(null);
 
   const contactPhone = company.phone || '9028724449';
+  const thumbSource =
+    profile.thumbnailPhotos && profile.thumbnailPhotos.length > 0
+      ? profile.thumbnailPhotos
+      : profile.photos;
   const biodataPhoto = profile.photos[0] || '';
+  const biodataThumb = thumbSource[0] || biodataPhoto;
   const galleryPhotos = profile.photos.length > 1 ? profile.photos.slice(1) : [];
+  const galleryThumbs = thumbSource.length > 1 ? thumbSource.slice(1) : galleryPhotos;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 820, margin: '0 auto' }}>
@@ -88,9 +94,9 @@ export const ProfileDetailPage: React.FC<{
             position: 'relative',
           }}
         >
-          {galleryPhotos[0] ? (
+          {galleryThumbs[0] ? (
             <img
-              src={galleryPhotos[0]}
+              src={galleryThumbs[0]}
               alt={profile.fullName}
               style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#F4FAFF' }}
             />
@@ -205,7 +211,7 @@ export const ProfileDetailPage: React.FC<{
             }}
           >
             <img
-              src={biodataPhoto}
+              src={biodataThumb}
               alt="Biodata"
               style={{
                 width: 66,
