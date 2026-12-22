@@ -7,6 +7,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  Play,
   Shield,
 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
@@ -68,6 +69,39 @@ export const NotificationsPage: React.FC = () => {
   );
 };
 
+const extractYouTubeVideoId = (rawUrl: string): string | null => {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(normalized);
+    const host = parsed.hostname.toLowerCase();
+    let candidate: string | null = null;
+    if (host === 'youtu.be' || host === 'www.youtu.be') {
+      candidate = parsed.pathname.split('/').filter(Boolean)[0] || null;
+    } else if (
+      host.endsWith('youtube.com') ||
+      host.endsWith('youtube-nocookie.com')
+    ) {
+      if (parsed.pathname === '/watch') {
+        candidate = parsed.searchParams.get('v');
+      } else if (
+        parsed.pathname.startsWith('/shorts/') ||
+        parsed.pathname.startsWith('/embed/') ||
+        parsed.pathname.startsWith('/live/')
+      ) {
+        candidate = parsed.pathname.split('/').filter(Boolean)[1] || null;
+      }
+    }
+    if (candidate && /^[a-zA-Z0-9_-]{6,20}$/.test(candidate)) {
+      return candidate;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
 export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPrivacy }) => {
   const { tr } = useLanguage();
   const { company, currentUser } = useStore();
@@ -75,6 +109,10 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
   const contactName = company.companyName || 'Venkatesh Donta';
   const contactPhone = company.phone || '9028724449';
   const contactAddress = company.address || 'Solapur';
+  const youtubeVideoId = extractYouTubeVideoId(company.applicationWorkingVideoUrl || '');
+  const youtubeWatchUrl = youtubeVideoId
+    ? `https://www.youtube.com/watch?v=${youtubeVideoId}`
+    : '';
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -284,6 +322,104 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
         </div>
         <ExternalLink size={16} color="#0284C7" />
       </button>
+
+      {youtubeVideoId && (
+        <a
+          href={youtubeWatchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'block',
+            textDecoration: 'none',
+            background: '#ffffff',
+            borderRadius: 18,
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              background: '#E0F2FE',
+              padding: '13px 18px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+            }}
+          >
+            <span style={{ fontSize: 16, fontWeight: 800, color: '#0F172A' }}>
+              {tr('Application Working')}
+            </span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                background: '#ffffff',
+                borderRadius: 20,
+                border: '1px solid #BAE6FD',
+                padding: '3px 10px',
+                fontSize: 11.5,
+                fontWeight: 700,
+                color: '#0284C7',
+                flexShrink: 0,
+              }}
+            >
+              {tr('Watch Video')}
+              <ExternalLink size={12} />
+            </span>
+          </div>
+          <div style={{ padding: 14 }}>
+            <div
+              style={{
+                position: 'relative',
+                width: '100%',
+                aspectRatio: '16 / 9',
+                borderRadius: 12,
+                overflow: 'hidden',
+                background: '#0F172A',
+              }}
+            >
+              <img
+                src={`https://img.youtube.com/vi/${youtubeVideoId}/hqdefault.jpg`}
+                alt={tr('Application Working')}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'rgba(15, 23, 42, 0.28)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <div
+                  style={{
+                    width: 58,
+                    height: 58,
+                    borderRadius: '50%',
+                    background: 'rgba(220, 38, 38, 0.92)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 8px 22px rgba(0, 0, 0, 0.35)',
+                  }}
+                >
+                  <Play size={26} color="#FFFFFF" fill="#FFFFFF" style={{ marginLeft: 3 }} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      )}
 
       {/* Made with Bitnology */}
       <div

@@ -189,7 +189,7 @@ export const MyProfilePage: React.FC<{
     setRashi(p.rashi);
     setEducation(p.education);
     setOccupation(p.occupation);
-    setIncome(p.annualIncome.replace(/[^0-9.]/g, ''));
+    setIncome(p.annualIncome);
     setFatherName(p.fatherName);
     setMotherName(p.motherName);
     setBrothers(p.brothers || '0');
@@ -276,10 +276,6 @@ export const MyProfilePage: React.FC<{
       onToast('Please select at least one known language.');
       return;
     }
-    if (income && (Number.isNaN(Number(income)) || Number(income) < 0)) {
-      onToast('Enter a valid non-negative income.');
-      return;
-    }
 
     setBusy(true);
     try {
@@ -300,7 +296,7 @@ export const MyProfilePage: React.FC<{
         gotra: gotra.trim() || null,
         education: education.trim() || null,
         occupation: occupation.trim() || null,
-        ...(income.trim() ? { income: Number(income.trim()) } : {}),
+        income: income.trim() || null,
         horoscope_details: {
           time_of_birth: timeOfBirth.trim(),
           place_of_birth: placeOfBirth.trim(),
@@ -599,8 +595,8 @@ export const MyProfilePage: React.FC<{
               <input className="input-field" value={occupation} onChange={(e) => setOccupation(e.target.value)} />
             </div>
             <div>
-              <label style={labelStyle}>{tr('Annual Income (INR)')}</label>
-              <input className="input-field" type="number" min={0} value={income} onChange={(e) => setIncome(e.target.value)} />
+              <label style={labelStyle}>{tr('Income')}</label>
+              <input className="input-field" type="text" value={income} onChange={(e) => setIncome(e.target.value)} />
             </div>
           </div>
         </div>
@@ -1078,7 +1074,7 @@ export const MyProfilePage: React.FC<{
         rows={[
           ['Qualification', p.education],
           ['Occupation', p.occupation],
-          ['Annual Income', p.annualIncome],
+          ['Income', p.annualIncome],
         ]}
       />
       <ProfileBlock

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
+import { matchesProfileSearch } from '../services/search';
 import { useStore } from '../services/store';
 import { ProfileCard, safeMediaUrl } from '../components/Common';
 
@@ -281,6 +282,7 @@ const PaginatedGrid: React.FC<{
           style={{
             marginTop: 18,
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'center',
             gap: 10,
@@ -291,11 +293,26 @@ const PaginatedGrid: React.FC<{
             className="btn btn-outline"
             disabled={safePage === 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
-            style={{ padding: '7px 12px' }}
+            style={{
+              padding: '7px 14px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              opacity: safePage === 0 ? 0.45 : 1,
+              cursor: safePage === 0 ? 'not-allowed' : 'pointer',
+            }}
           >
             <ChevronLeft size={16} />
+            <span>{tr('Prev')}</span>
           </button>
-          <span style={{ fontSize: 13.5, fontWeight: 600, color: '#334155' }}>
+          <span
+            style={{
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: '#0C4A6E',
+              padding: '0 4px',
+            }}
+          >
             {tr('Page')} {safePage + 1} {tr('of')} {totalPages}
           </span>
           <button
@@ -303,8 +320,16 @@ const PaginatedGrid: React.FC<{
             className="btn btn-outline"
             disabled={safePage >= totalPages - 1}
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-            style={{ padding: '7px 12px' }}
+            style={{
+              padding: '7px 14px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              opacity: safePage >= totalPages - 1 ? 0.45 : 1,
+              cursor: safePage >= totalPages - 1 ? 'not-allowed' : 'pointer',
+            }}
           >
+            <span>{tr('Next')}</span>
             <ChevronRight size={16} />
           </button>
         </div>
@@ -348,15 +373,8 @@ export const DashboardPage: React.FC<{
   const loadMoreProfiles = isBride ? loadMoreGrooms : loadMoreBrides;
 
   const filteredProfiles = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return browsePool
-      .filter((p) => {
-        if (q) {
-          const hay = `${p.uniqueId} ${p.fullName} ${p.city} ${p.occupation} ${p.education}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      })
+      .filter((p) => matchesProfileSearch(p, search))
       .sort((a, b) => {
         const ua = (a.uniqueId || '').trim();
         const ub = (b.uniqueId || '').trim();

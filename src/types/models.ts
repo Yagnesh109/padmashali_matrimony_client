@@ -107,6 +107,7 @@ export interface CompanyDetails {
   upiId: string;
   bitnologyUrl: string;
   appDownloadLink: string;
+  applicationWorkingVideoUrl: string;
   termsAndConditions: string;
   privacyPolicy: string;
   signatureUrl: string;

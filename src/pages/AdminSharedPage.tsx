@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
+import { matchesProfileSearch } from '../services/search';
 import { useStore } from '../services/store';
 import { ProfileCard } from '../components/Common';
 
@@ -13,12 +14,7 @@ export const AdminSharedPage: React.FC<{
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return sharedProfiles;
-    return sharedProfiles.filter((p) => {
-      const hay = `${p.fullName} ${p.uniqueId} ${p.city} ${p.occupation} ${p.education}`.toLowerCase();
-      return hay.includes(q);
-    });
+    return sharedProfiles.filter((p) => matchesProfileSearch(p, search));
   }, [sharedProfiles, search]);
 
   return (

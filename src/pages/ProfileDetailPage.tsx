@@ -174,7 +174,7 @@ export const ProfileDetailPage: React.FC<{
         rows={[
           ['Qualification', profile.education],
           ['Occupation', profile.occupation],
-          ['Annual Income', profile.annualIncome],
+          ['Income', profile.annualIncome],
         ]}
       />
 

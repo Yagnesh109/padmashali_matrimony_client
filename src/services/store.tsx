@@ -71,6 +71,7 @@ const DEFAULT_COMPANY: CompanyDetails = {
   upiId: '',
   bitnologyUrl: '',
   appDownloadLink: 'https://padmashalimatrimony.in/app',
+  applicationWorkingVideoUrl: '',
   termsAndConditions: '',
   privacyPolicy: '',
   signatureUrl: '',
@@ -243,6 +244,31 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsLoading(true);
     setLastError(null);
 
+    const fetchAllPagedProfiles = async (
+      endpoint: string,
+      pageSize = 200
+    ): Promise<Record<string, unknown>[]> => {
+      const all: Record<string, unknown>[] = [];
+      const seenIds = new Set<number>();
+      let skip = 0;
+      while (true) {
+        const batch = await apiClient.get<Record<string, unknown>[]>(endpoint, {
+          limit: pageSize,
+          skip,
+        });
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        for (const item of batch) {
+          const id = Number(item.id || 0);
+          if (id && seenIds.has(id)) continue;
+          if (id) seenIds.add(id);
+          all.push(item);
+        }
+        if (batch.length < pageSize) break;
+        skip += batch.length;
+      }
+      return all;
+    };
+
     try {
       const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes, adsRes] =
         await Promise.all([
@@ -255,19 +281,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           apiClient.get<Record<string, unknown>>('/api/company-details').catch(() => ({} as Record<string, unknown>)),
           apiClient.getPublicLegal().catch(() => ({} as Record<string, unknown>)),
           userRole === 'BRIDE'
-            ? apiClient.get<Record<string, unknown>[]>('/api/bride/grooms', {
-                limit: 50,
-                skip: 0,
-              })
+            ? fetchAllPagedProfiles('/api/bride/grooms').catch(
+                () => [] as Record<string, unknown>[]
+              )
             : apiClient.get<Record<string, unknown>[]>('/api/groom/assigned-brides'),
           userRole === 'BRIDE'
             ? apiClient.get<Record<string, unknown>[]>('/api/requests/my-requests')
-            : apiClient
-                .get<Record<string, unknown>[]>('/api/groom/brides', {
-                  limit: 50,
-                  skip: 0,
-                })
-                .catch(() => [] as Record<string, unknown>[]),
+            : fetchAllPagedProfiles('/api/groom/brides').catch(
+                () => [] as Record<string, unknown>[]
+              ),
           apiClient
             .get<Record<string, unknown>[]>('/api/shared-profiles/me')
             .catch(() => [] as Record<string, unknown>[]),
@@ -382,6 +404,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         appDownloadLink: String(
           links.app_download_link || 'https://padmashalimatrimony.in/app'
         ),
+        applicationWorkingVideoUrl: String(
+          comp.application_working_video_url ||
+            legalComp.application_working_video_url ||
+            ''
+        ).trim(),
         termsAndConditions: String(
           comp.terms_and_conditions ||
             legalComp.terms_and_conditions ||
@@ -410,7 +437,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         setBrides([]);
         setHasMoreBrides(false);
         const groomsRaw = Array.isArray(roleRes1) ? roleRes1 : [];
-        setHasMoreGrooms(groomsRaw.length >= 50);
+        setHasMoreGrooms(false);
         const mappedGrooms = groomsRaw
           .map((e) => profileFromJson(e))
           .sort((a, b) =>
@@ -459,7 +486,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         setGrooms([]);
         setHasMoreGrooms(false);
         const bridesRaw = Array.isArray(roleRes2) ? roleRes2 : [];
-        setHasMoreBrides(bridesRaw.length >= 50);
+        setHasMoreBrides(false);
         const mappedBrides = bridesRaw
           .map((e) => profileFromJson(e))
           .sort((a, b) =>

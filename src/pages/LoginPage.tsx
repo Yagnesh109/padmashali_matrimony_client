@@ -17,7 +17,39 @@ export const LoginPage: React.FC<{
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchingNames, setSearchingNames] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [hoveredSuggestion, setHoveredSuggestion] = useState<string | null>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
+
+  const renderHighlightedName = (name: string, query: string) => {
+    const tokens = Array.from(
+      new Set(query.trim().toLowerCase().split(/\s+/).filter(Boolean)),
+    ).sort((a, b) => b.length - a.length);
+    if (tokens.length === 0) return name;
+    const pattern = tokens
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('|');
+    const regex = new RegExp(`(${pattern})`, 'gi');
+    const parts = name.split(regex);
+    if (parts.length === 1) return name;
+    return parts.map((part, idx) =>
+      tokens.some((t) => part.toLowerCase() === t) ? (
+        <mark
+          key={idx}
+          style={{
+            background: '#FEF08A',
+            color: '#1E3A8A',
+            fontWeight: 700,
+            padding: '0 2px',
+            borderRadius: 3,
+          }}
+        >
+          {part}
+        </mark>
+      ) : (
+        <React.Fragment key={idx}>{part}</React.Fragment>
+      ),
+    );
+  };
   const selectedFromListRef = useRef(false);
 
   useEffect(() => {
@@ -202,47 +234,59 @@ export const LoginPage: React.FC<{
                       left: 0,
                       right: 0,
                       zIndex: 30,
-                      background: '#FFFFFF',
-                      border: '1px solid #DCE3F4',
+                      background: '#F1F5F9',
+                      border: '1.5px solid #94A3B8',
                       borderRadius: 12,
-                      boxShadow: '0 8px 20px rgba(27, 39, 120, 0.12)',
+                      boxShadow: '0 12px 28px rgba(15, 23, 42, 0.18)',
                       maxHeight: 200,
                       overflowY: 'auto',
                     }}
                   >
                     {searchingNames ? (
-                      <div style={{ padding: '10px 14px', fontSize: 13, color: '#64748B' }}>
+                      <div style={{ padding: '10px 14px', fontSize: 13, color: '#334155', fontWeight: 500 }}>
                         {tr('Searching...')}
                       </div>
                     ) : suggestions.length > 0 ? (
-                      suggestions.map((name) => (
-                        <button
-                          key={name}
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            selectedFromListRef.current = true;
-                            setUsername(name);
-                            setSuggestions([]);
-                            setShowSuggestions(false);
-                          }}
-                          style={{
-                            width: '100%',
-                            textAlign: 'left',
-                            padding: '10px 14px',
-                            border: 'none',
-                            borderBottom: '1px solid #F1F5F9',
-                            background: '#FFFFFF',
-                            color: '#0F172A',
-                            fontSize: 13.5,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {name}
-                        </button>
-                      ))
+                      suggestions.map((name, idx) => {
+                        const isHovered = hoveredSuggestion === name;
+                        return (
+                          <button
+                            key={name}
+                            type="button"
+                            onMouseEnter={() => setHoveredSuggestion(name)}
+                            onMouseLeave={() => setHoveredSuggestion(null)}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              selectedFromListRef.current = true;
+                              setUsername(name);
+                              setSuggestions([]);
+                              setShowSuggestions(false);
+                              setHoveredSuggestion(null);
+                            }}
+                            style={{
+                              width: '100%',
+                              textAlign: 'left',
+                              padding: '10px 14px',
+                              border: 'none',
+                              borderBottom: '1px solid #CBD5E1',
+                              background: isHovered
+                                ? '#DBEAFE'
+                                : idx % 2 === 0
+                                  ? '#F8FAFC'
+                                  : '#EFF6FF',
+                              color: isHovered ? '#1E3A8A' : '#0F172A',
+                              fontSize: 13.5,
+                              fontWeight: 500,
+                              cursor: 'pointer',
+                              transition: 'background 0.12s ease',
+                            }}
+                          >
+                            {renderHighlightedName(name, username)}
+                          </button>
+                        );
+                      })
                     ) : (
-                      <div style={{ padding: '10px 14px', fontSize: 13, color: '#64748B' }}>
+                      <div style={{ padding: '10px 14px', fontSize: 13, color: '#334155', fontWeight: 500 }}>
                         {tr('No record found')}
                       </div>
                     )}
