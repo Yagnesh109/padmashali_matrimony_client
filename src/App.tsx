@@ -15,6 +15,7 @@ import {
   InfoPage,
   NotificationsPage,
   PrivacyPolicyPage,
+  TermsAndConditionsPage,
 } from './pages/OtherPages';
 
 type AuthStage = 'BOOT' | 'LOGIN' | 'CONSENT' | 'READY';
@@ -284,7 +285,12 @@ const AppContent: React.FC = () => {
       ) : activeTab === 'notifications' ? (
         <NotificationsPage />
       ) : activeTab === 'info' ? (
-        <InfoPage onOpenPrivacy={() => setActiveTab('privacy')} />
+        <InfoPage
+          onOpenPrivacy={() => setActiveTab('privacy')}
+          onOpenTerms={() => setActiveTab('terms')}
+        />
+      ) : activeTab === 'terms' ? (
+        <TermsAndConditionsPage onBack={() => setActiveTab('info')} />
       ) : (
         <PrivacyPolicyPage />
       )}

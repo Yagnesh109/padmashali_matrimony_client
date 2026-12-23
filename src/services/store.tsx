@@ -1,10 +1,8 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type {
   CompanyDetails,
   MatchRequestModel,
   NotificationItem,
-  PaymentRecord,
-  PaymentStatus,
   ProfileModel,
   RequestStatus,
   SubscriptionStatus,
@@ -12,12 +10,16 @@ import type {
   UserRole,
 } from '../types/models';
 import { apiClient } from './apiClient';
+import { precacheAdImages } from './imageCache';
 
 export interface AdvertisementItem {
   id: number;
   title: string;
   imageUrl: string;
+  thumbnailUrl: string;
 }
+
+export const BROWSE_PAGE_SIZE = 6;
 
 interface StoreState {
   role: UserRole | null;
@@ -27,19 +29,17 @@ interface StoreState {
   sharedProfiles: ProfileModel[];
   advertisements: AdvertisementItem[];
   requests: MatchRequestModel[];
-  payments: PaymentRecord[];
   notifications: NotificationItem[];
   subscription: SubscriptionSummary;
   company: CompanyDetails;
   isLoading: boolean;
-  isLoadingMoreGrooms: boolean;
-  hasMoreGrooms: boolean;
-  isLoadingMoreBrides: boolean;
-  hasMoreBrides: boolean;
+  browsePage: number;
+  browseTotalCount: number;
+  browseSearch: string;
+  isLoadingBrowsePage: boolean;
   lastError: string | null;
   loadAll: (role: UserRole) => Promise<void>;
-  loadMoreGrooms: () => Promise<void>;
-  loadMoreBrides: () => Promise<void>;
+  loadBrowsePage: (pageIndex: number, searchQuery?: string) => Promise<void>;
   sendMatchRequest: (groomId: number) => Promise<void>;
   respondMatchRequest: (requestId: number, action: 'ACCEPT' | 'REJECT') => Promise<void>;
   patchMyProfile: (payload: Record<string, unknown>) => Promise<ProfileModel>;
@@ -121,7 +121,6 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
   const address = (json.address as Record<string, unknown> | null) || {};
   const horoscope = (json.horoscope_details as Record<string, unknown> | null) || {};
   const family = (json.family_details as Record<string, unknown> | null) || {};
-  const prefs = (json.partner_preferences as Record<string, unknown> | null) || {};
 
   const imagesRaw = Array.isArray(json.images) ? json.images : [];
   const mappedImages = imagesRaw.map((e) => (e || {}) as Record<string, unknown>);
@@ -177,7 +176,6 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     phone: String(json.contact_number || ''),
     phone2: String(json.contact_number_2 || ''),
     phone3: String(json.contact_number_3 || ''),
-    whatsappNumber: String(json.whatsapp_number || ''),
     addressLine: String(address.full_address || ''),
     city: String(address.city || ''),
     state: String(address.state || ''),
@@ -191,11 +189,6 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     brotherDetails: String(family.brother_details || ''),
     sisters: String(family.sisters || ''),
     sisterDetails: String(family.sister_details || ''),
-    partnerAgeRange: String(prefs.age_range || ''),
-    partnerHeightRange: String(prefs.height_range || ''),
-    partnerEducation: String(prefs.education || ''),
-    partnerLocation: String(prefs.location || ''),
-    aboutMe: String(json.about_me || ''),
     photos,
     thumbnailPhotos,
     photoIds,
@@ -230,70 +223,53 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [brides, setBrides] = useState<ProfileModel[]>([]);
   const [sharedProfiles, setSharedProfiles] = useState<ProfileModel[]>([]);
   const [requests, setRequests] = useState<MatchRequestModel[]>([]);
-  const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [advertisements, setAdvertisements] = useState<AdvertisementItem[]>([]);
   const [subscription, setSubscription] =
     useState<SubscriptionSummary>(DEFAULT_SUBSCRIPTION);
   const [company, setCompany] = useState<CompanyDetails>(DEFAULT_COMPANY);
   const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingMoreGrooms, setIsLoadingMoreGrooms] = useState(false);
-  const [hasMoreGrooms, setHasMoreGrooms] = useState(false);
-  const [isLoadingMoreBrides, setIsLoadingMoreBrides] = useState(false);
-  const [hasMoreBrides, setHasMoreBrides] = useState(false);
+  const [browsePage, setBrowsePage] = useState(0);
+  const [browseTotalCount, setBrowseTotalCount] = useState(0);
+  const [browseSearch, setBrowseSearch] = useState('');
+  const [isLoadingBrowsePage, setIsLoadingBrowsePage] = useState(false);
+  const browseCacheRef = useRef<Map<string, { items: ProfileModel[]; total: number }>>(new Map());
   const [lastError, setLastError] = useState<string | null>(null);
 
   const loadAll = useCallback(async (userRole: UserRole) => {
     setRole(userRole);
     setIsLoading(true);
     setLastError(null);
-
-    const fetchAllPagedProfiles = async (
-      endpoint: string,
-      pageSize = 200
-    ): Promise<Record<string, unknown>[]> => {
-      const all: Record<string, unknown>[] = [];
-      const seenIds = new Set<number>();
-      let skip = 0;
-      while (true) {
-        const batch = await apiClient.get<Record<string, unknown>[]>(endpoint, {
-          limit: pageSize,
-          skip,
-        });
-        if (!Array.isArray(batch) || batch.length === 0) break;
-        for (const item of batch) {
-          const id = Number(item.id || 0);
-          if (id && seenIds.has(id)) continue;
-          if (id) seenIds.add(id);
-          all.push(item);
-        }
-        if (batch.length < pageSize) break;
-        skip += batch.length;
-      }
-      return all;
-    };
+    browseCacheRef.current.clear();
+    setBrowsePage(0);
+    setBrowseSearch('');
 
     try {
-      const [meRes, subsRes, paysRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes, adsRes] =
+      const [meRes, subsRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes, adsRes] =
         await Promise.all([
           apiClient.get<Record<string, unknown>>('/api/profiles/me'),
           apiClient.get<Record<string, unknown>[]>('/api/subscriptions/me'),
-          apiClient.get<Record<string, unknown>[]>('/api/payments/my-payments'),
           apiClient.get<Record<string, unknown>[]>('/api/notifications', {
             limit: 50,
           }),
           apiClient.get<Record<string, unknown>>('/api/company-details').catch(() => ({} as Record<string, unknown>)),
           apiClient.getPublicLegal().catch(() => ({} as Record<string, unknown>)),
           userRole === 'BRIDE'
-            ? fetchAllPagedProfiles('/api/bride/grooms').catch(
-                () => [] as Record<string, unknown>[]
-              )
+            ? apiClient
+                .getWithTotal<Record<string, unknown>[]>('/api/bride/grooms', {
+                  limit: BROWSE_PAGE_SIZE,
+                  skip: 0,
+                })
+                .catch(() => ({ data: [] as Record<string, unknown>[], total: 0 }))
             : apiClient.get<Record<string, unknown>[]>('/api/groom/assigned-brides'),
           userRole === 'BRIDE'
             ? apiClient.get<Record<string, unknown>[]>('/api/requests/my-requests')
-            : fetchAllPagedProfiles('/api/groom/brides').catch(
-                () => [] as Record<string, unknown>[]
-              ),
+            : apiClient
+                .getWithTotal<Record<string, unknown>[]>('/api/groom/brides', {
+                  limit: BROWSE_PAGE_SIZE,
+                  skip: 0,
+                })
+                .catch(() => ({ data: [] as Record<string, unknown>[], total: 0 })),
           apiClient
             .get<Record<string, unknown>[]>('/api/shared-profiles/me')
             .catch(() => [] as Record<string, unknown>[]),
@@ -305,15 +281,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       setCurrentUser(profileFromJson(meRes));
 
       const adsList = Array.isArray(adsRes) ? adsRes : [];
-      setAdvertisements(
-        adsList
-          .map((item) => ({
+      const mappedAds = adsList
+        .map((item) => {
+          const imageUrl = String(item.image_url || '').trim();
+          const thumbnailUrl = String(item.thumbnail_url || imageUrl).trim();
+          return {
             id: Number(item.id || 0),
             title: String(item.title || '').trim(),
-            imageUrl: String(item.image_url || '').trim(),
-          }))
-          .filter((a) => a.imageUrl.length > 0)
-      );
+            imageUrl,
+            thumbnailUrl,
+          };
+        })
+        .filter((a) => a.imageUrl.length > 0);
+      setAdvertisements(mappedAds);
+      void precacheAdImages(mappedAds.map((a) => a.thumbnailUrl));
 
       // Subscription summary
       const subsList = Array.isArray(subsRes) ? subsRes : [];
@@ -357,30 +338,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       } else {
         setSubscription(DEFAULT_SUBSCRIPTION);
       }
-
-      // Payments
-      const paysList = Array.isArray(paysRes) ? paysRes : [];
-      setPayments(
-        paysList.map((p) => {
-          const id = Number(p.id || 0);
-          const dateTag = String(p.payment_date || '').replaceAll('-', '');
-          return {
-            id,
-            receiptNumber: String(
-              p.receipt_number || `RCPT-${dateTag}-${String(id).padStart(5, '0')}`
-            ),
-            amount: Number(p.amount || 0),
-            paymentDate: formatDate(p.payment_date),
-            paymentMode: String(p.payment_mode || ''),
-            transactionReference: String(p.transaction_reference || ''),
-            status: (String(p.payment_status || 'PAID').toUpperCase() as PaymentStatus),
-            billGenerated: p.bill_generated === true,
-            adminRemarks: String(p.admin_remarks || ''),
-            subscriptionStart: formatDate(p.subscription_start),
-            subscriptionExpiry: formatDate(p.subscription_expiry),
-          };
-        })
-      );
 
       // Notifications
       const notifsList = Array.isArray(notifsRes) ? notifsRes : [];
@@ -439,15 +396,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (userRole === 'BRIDE') {
         setBrides([]);
-        setHasMoreBrides(false);
-        const groomsRaw = Array.isArray(roleRes1) ? roleRes1 : [];
-        setHasMoreGrooms(false);
-        const mappedGrooms = groomsRaw
-          .map((e) => profileFromJson(e))
-          .sort((a, b) =>
-            a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
-          );
+        const paged = roleRes1 as { data: Record<string, unknown>[]; total: number | null };
+        const groomsRaw = Array.isArray(paged?.data) ? paged.data : [];
+        const total = paged?.total ?? groomsRaw.length;
+        const mappedGrooms = groomsRaw.map((e) => profileFromJson(e));
         setGrooms(mappedGrooms);
+        setBrowseTotalCount(total);
+        browseCacheRef.current.set(`BRIDE::0`, { items: mappedGrooms, total });
 
         const groomById = new Map<number, ProfileModel>();
         mappedGrooms.forEach((g) => groomById.set(g.backendId, g));
@@ -488,15 +443,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         setRequests(builtReqs);
       } else {
         setGrooms([]);
-        setHasMoreGrooms(false);
-        const bridesRaw = Array.isArray(roleRes2) ? roleRes2 : [];
-        setHasMoreBrides(false);
-        const mappedBrides = bridesRaw
-          .map((e) => profileFromJson(e))
-          .sort((a, b) =>
-            a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
-          );
+        const paged = roleRes2 as { data: Record<string, unknown>[]; total: number | null };
+        const bridesRaw = Array.isArray(paged?.data) ? paged.data : [];
+        const total = paged?.total ?? bridesRaw.length;
+        const mappedBrides = bridesRaw.map((e) => profileFromJson(e));
         setBrides(mappedBrides);
+        setBrowseTotalCount(total);
+        browseCacheRef.current.set(`GROOM::0`, { items: mappedBrides, total });
 
         const brideById = new Map<number, ProfileModel>();
         mappedBrides.forEach((b) => brideById.set(b.backendId, b));
@@ -543,55 +496,52 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, []);
 
-  const loadMoreGrooms = useCallback(async () => {
-    if (role !== 'BRIDE' || isLoadingMoreGrooms || !hasMoreGrooms) return;
-    setIsLoadingMoreGrooms(true);
-    try {
-      const more = await apiClient.get<Record<string, unknown>[]>(
-        '/api/bride/grooms',
-        { limit: 50, skip: grooms.length }
-      );
-      setHasMoreGrooms(more.length >= 50);
-      const mapped = more.map((e) => profileFromJson(e));
-      setGrooms((prev) => {
-        const seen = new Set(prev.map((p) => p.backendId));
-        const merged = [...prev];
-        mapped.forEach((p) => {
-          if (!seen.has(p.backendId)) merged.push(p);
-        });
-        return merged.sort((a, b) =>
-          a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
-        );
-      });
-    } finally {
-      setIsLoadingMoreGrooms(false);
-    }
-  }, [role, isLoadingMoreGrooms, hasMoreGrooms, grooms.length]);
+  const loadBrowsePage = useCallback(
+    async (pageIndex: number, searchQuery?: string) => {
+      if (!role) return;
+      const safePage = Math.max(0, pageIndex);
+      const q = (searchQuery ?? browseSearch).trim();
+      const cacheKey = `${role}:${q}:${safePage}`;
+      const cached = browseCacheRef.current.get(cacheKey);
+      if (cached) {
+        if (role === 'BRIDE') setGrooms(cached.items);
+        else setBrides(cached.items);
+        setBrowsePage(safePage);
+        setBrowseTotalCount(cached.total);
+        setBrowseSearch(q);
+        return;
+      }
 
-  const loadMoreBrides = useCallback(async () => {
-    if (role !== 'GROOM' || isLoadingMoreBrides || !hasMoreBrides) return;
-    setIsLoadingMoreBrides(true);
-    try {
-      const more = await apiClient.get<Record<string, unknown>[]>(
-        '/api/groom/brides',
-        { limit: 50, skip: brides.length }
-      );
-      setHasMoreBrides(more.length >= 50);
-      const mapped = more.map((e) => profileFromJson(e));
-      setBrides((prev) => {
-        const seen = new Set(prev.map((p) => p.backendId));
-        const merged = [...prev];
-        mapped.forEach((p) => {
-          if (!seen.has(p.backendId)) merged.push(p);
+      setIsLoadingBrowsePage(true);
+      try {
+        const endpoint =
+          role === 'BRIDE' ? '/api/bride/grooms' : '/api/groom/brides';
+        const { data, total } = await apiClient.getWithTotal<
+          Record<string, unknown>[]
+        >(endpoint, {
+          limit: BROWSE_PAGE_SIZE,
+          skip: safePage * BROWSE_PAGE_SIZE,
+          search: q || undefined,
         });
-        return merged.sort((a, b) =>
-          a.fullName.toLowerCase().localeCompare(b.fullName.toLowerCase())
-        );
-      });
-    } finally {
-      setIsLoadingMoreBrides(false);
-    }
-  }, [role, isLoadingMoreBrides, hasMoreBrides, brides.length]);
+        const list = Array.isArray(data) ? data : [];
+        const mapped = list.map((e) => profileFromJson(e));
+        const resolvedTotal =
+          total ?? safePage * BROWSE_PAGE_SIZE + mapped.length;
+        browseCacheRef.current.set(cacheKey, {
+          items: mapped,
+          total: resolvedTotal,
+        });
+        if (role === 'BRIDE') setGrooms(mapped);
+        else setBrides(mapped);
+        setBrowsePage(safePage);
+        setBrowseTotalCount(resolvedTotal);
+        setBrowseSearch(q);
+      } finally {
+        setIsLoadingBrowsePage(false);
+      }
+    },
+    [role, browseSearch]
+  );
 
   const sendMatchRequest = useCallback(
     async (groomId: number) => {
@@ -744,10 +694,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setGrooms([]);
     setBrides([]);
     setSharedProfiles([]);
-    setHasMoreGrooms(false);
-    setHasMoreBrides(false);
+    browseCacheRef.current.clear();
+    setBrowsePage(0);
+    setBrowseTotalCount(0);
+    setBrowseSearch('');
+    setIsLoadingBrowsePage(false);
     setRequests([]);
-    setPayments([]);
     setNotifications([]);
     setAdvertisements([]);
     setSubscription(DEFAULT_SUBSCRIPTION);
@@ -764,19 +716,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         sharedProfiles,
         advertisements,
         requests,
-        payments,
         notifications,
         subscription,
         company,
         isLoading,
-        isLoadingMoreGrooms,
-        hasMoreGrooms,
-        isLoadingMoreBrides,
-        hasMoreBrides,
+        browsePage,
+        browseTotalCount,
+        browseSearch,
+        isLoadingBrowsePage,
         lastError,
         loadAll,
-        loadMoreGrooms,
-        loadMoreBrides,
+        loadBrowsePage,
         sendMatchRequest,
         respondMatchRequest,
         patchMyProfile,

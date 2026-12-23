@@ -2,14 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
-import { matchesProfileSearch } from '../services/search';
-import { useStore } from '../services/store';
+import { BROWSE_PAGE_SIZE, useStore } from '../services/store';
 import { ProfileCard, safeMediaUrl } from '../components/Common';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = BROWSE_PAGE_SIZE;
 
 const AdPosterCard: React.FC<{
-  ads: { src: string; alt: string }[];
+  ads: { src: string; fullSrc?: string; alt: string }[];
   onZoom: (ad: { src: string; alt: string }) => void;
 }> = ({ ads, onZoom }) => {
   const [idx, setIdx] = useState(0);
@@ -26,11 +25,13 @@ const AdPosterCard: React.FC<{
 
   return (
     <div
-      onClick={() => onZoom(ad)}
+      onClick={() => onZoom({ src: ad.fullSrc || ad.src, alt: ad.alt })}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') onZoom(ad);
+        if (e.key === 'Enter' || e.key === ' ') {
+          onZoom({ src: ad.fullSrc || ad.src, alt: ad.alt });
+        }
       }}
       style={{
         gridColumn: 'span 2',
@@ -187,19 +188,27 @@ const AdPosterCard: React.FC<{
 
 const PaginatedGrid: React.FC<{
   items: { profile: ProfileModel }[];
-  ads: { src: string; alt: string }[];
+  ads: { src: string; fullSrc?: string; alt: string }[];
   emptyMessage: string;
   onSelect: (p: ProfileModel) => void;
   extraFooter?: React.ReactNode;
-}> = ({ items, ads, emptyMessage, onSelect, extraFooter }) => {
+  serverPagination?: {
+    page: number;
+    totalItems: number;
+    isLoading: boolean;
+    onPageChange: (page: number) => void;
+  };
+}> = ({ items, ads, emptyMessage, onSelect, extraFooter, serverPagination }) => {
   const { tr } = useLanguage();
-  const [page, setPage] = useState(0);
+  const [localPage, setLocalPage] = useState(0);
 
   useEffect(() => {
-    setPage(0);
-  }, [items.length]);
+    if (!serverPagination) setLocalPage(0);
+  }, [items.length, serverPagination]);
 
-  if (items.length === 0) {
+  const [zoomAd, setZoomAd] = useState<{ src: string; alt: string } | null>(null);
+
+  if (items.length === 0 && !serverPagination?.isLoading) {
     return (
       <div className="card" style={{ padding: 36, textAlign: 'center', color: '#64748B' }}>
         {emptyMessage}
@@ -207,15 +216,27 @@ const PaginatedGrid: React.FC<{
     );
   }
 
-  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages - 1);
-  const start = safePage * PAGE_SIZE;
-  const pageItems = items.slice(start, start + PAGE_SIZE);
-  const [zoomAd, setZoomAd] = useState<{ src: string; alt: string } | null>(null);
+  const totalCount = serverPagination ? serverPagination.totalItems : items.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const activePage = serverPagination ? serverPagination.page : localPage;
+  const safePage = Math.min(activePage, totalPages - 1);
+  const pageItems = serverPagination
+    ? items
+    : items.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+  const isBusy = serverPagination?.isLoading ?? false;
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    if (serverPagination) {
+      serverPagination.onPageChange(clamped);
+    } else {
+      setLocalPage(clamped);
+    }
+  };
 
   return (
     <div>
-      <div className="profile-grid">
+      <div className="profile-grid" style={{ opacity: isBusy ? 0.55 : 1, transition: 'opacity 0.15s ease' }}>
         {pageItems.map(({ profile }) => (
           <ProfileCard
             key={profile.backendId}
@@ -277,7 +298,7 @@ const PaginatedGrid: React.FC<{
         </div>
       )}
 
-      {items.length > 0 && (
+      {(totalCount > 0 || isBusy) && (
         <div
           style={{
             marginTop: 18,
@@ -291,15 +312,15 @@ const PaginatedGrid: React.FC<{
           <button
             type="button"
             className="btn btn-outline"
-            disabled={safePage === 0}
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={safePage === 0 || isBusy}
+            onClick={() => goToPage(safePage - 1)}
             style={{
               padding: '7px 14px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
-              opacity: safePage === 0 ? 0.45 : 1,
-              cursor: safePage === 0 ? 'not-allowed' : 'pointer',
+              opacity: safePage === 0 || isBusy ? 0.45 : 1,
+              cursor: safePage === 0 || isBusy ? 'not-allowed' : 'pointer',
             }}
           >
             <ChevronLeft size={16} />
@@ -318,15 +339,15 @@ const PaginatedGrid: React.FC<{
           <button
             type="button"
             className="btn btn-outline"
-            disabled={safePage >= totalPages - 1}
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={safePage >= totalPages - 1 || isBusy}
+            onClick={() => goToPage(safePage + 1)}
             style={{
               padding: '7px 14px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
-              opacity: safePage >= totalPages - 1 ? 0.45 : 1,
-              cursor: safePage >= totalPages - 1 ? 'not-allowed' : 'pointer',
+              opacity: safePage >= totalPages - 1 || isBusy ? 0.45 : 1,
+              cursor: safePage >= totalPages - 1 || isBusy ? 'not-allowed' : 'pointer',
             }}
           >
             <span>{tr('Next')}</span>
@@ -356,37 +377,32 @@ export const DashboardPage: React.FC<{
     brides,
     advertisements,
     subscription,
-    hasMoreGrooms,
-    isLoadingMoreGrooms,
-    loadMoreGrooms,
-    hasMoreBrides,
-    isLoadingMoreBrides,
-    loadMoreBrides,
+    browsePage,
+    browseTotalCount,
+    browseSearch,
+    isLoadingBrowsePage,
+    loadBrowsePage,
   } = useStore();
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(browseSearch);
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === browseSearch) return;
+    const timer = window.setTimeout(() => {
+      void loadBrowsePage(0, trimmed);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [search, browseSearch, loadBrowsePage]);
 
   const isBride = role === 'BRIDE';
   const browsePool = isBride ? grooms : brides;
-  const hasMoreProfiles = isBride ? hasMoreGrooms : hasMoreBrides;
-  const isLoadingMore = isBride ? isLoadingMoreGrooms : isLoadingMoreBrides;
-  const loadMoreProfiles = isBride ? loadMoreGrooms : loadMoreBrides;
 
   const filteredProfiles = useMemo(() => {
-    return browsePool
-      .filter((p) => matchesProfileSearch(p, search))
-      .sort((a, b) => {
-        const ua = (a.uniqueId || '').trim();
-        const ub = (b.uniqueId || '').trim();
-        if (!ua && !ub) return a.backendId - b.backendId;
-        if (!ua) return 1;
-        if (!ub) return -1;
-        return ua.localeCompare(ub, undefined, { numeric: true, sensitivity: 'base' });
-      })
-      .map((p) => ({
-        profile: p,
-      }));
-  }, [browsePool, search]);
+    return browsePool.map((p) => ({
+      profile: p,
+    }));
+  }, [browsePool]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -434,7 +450,8 @@ export const DashboardPage: React.FC<{
           <PaginatedGrid
             items={filteredProfiles}
             ads={advertisements.map((a, idx) => ({
-              src: safeMediaUrl(a.imageUrl),
+              src: safeMediaUrl(a.thumbnailUrl || a.imageUrl),
+              fullSrc: safeMediaUrl(a.imageUrl),
               alt: a.title || `Advertisement #${idx + 1}`,
             }))}
             emptyMessage={
@@ -443,6 +460,14 @@ export const DashboardPage: React.FC<{
                 : 'No bride profiles match your search.'
             }
             onSelect={onSelectProfile}
+            serverPagination={{
+              page: browsePage,
+              totalItems: browseTotalCount,
+              isLoading: isLoadingBrowsePage,
+              onPageChange: (nextPage) => {
+                void loadBrowsePage(nextPage);
+              },
+            }}
           />
         </>
     </div>

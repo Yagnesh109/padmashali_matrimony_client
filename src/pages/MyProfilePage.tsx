@@ -692,10 +692,10 @@ export const MyProfilePage: React.FC<{
       />
 
       {/* Profile Header Card */}
-      <div className="card" style={{ padding: 18, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-        <div style={{ flex: 1, minWidth: 180 }}>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{p.fullName}</h2>
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 13, color: '#64748B', marginTop: 4 }}>
+      <div className="card profile-header-card">
+        <div className="profile-header-info">
+          <h2 className="profile-header-title">{p.fullName}</h2>
+          <div className="profile-header-meta">
             <span
               style={{
                 display: 'inline-block',
@@ -714,7 +714,7 @@ export const MyProfilePage: React.FC<{
             {p.city ? <span>• {p.city}</span> : null}
           </div>
         </div>
-        <button type="button" className="btn btn-primary" onClick={openEdit}>
+        <button type="button" className="btn btn-primary profile-header-edit-btn" onClick={openEdit}>
           <Edit3 size={16} />
           <span>{tr('Edit Profile')}</span>
         </button>

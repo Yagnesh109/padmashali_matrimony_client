@@ -7,8 +7,6 @@ export type RequestStatus =
   | 'REJECTED'
   | 'CANCELLED';
 
-export type PaymentStatus = 'PAID' | 'PARTIAL' | 'UNPAID' | 'REFUNDED';
-
 export type SubscriptionStatus = 'ACTIVE' | 'EXPIRING_SOON' | 'EXPIRED';
 
 export interface ProfileModel {
@@ -32,7 +30,6 @@ export interface ProfileModel {
   phone: string;
   phone2: string;
   phone3: string;
-  whatsappNumber: string;
   addressLine: string;
   city: string;
   state: string;
@@ -46,11 +43,6 @@ export interface ProfileModel {
   brotherDetails: string;
   sisters: string;
   sisterDetails: string;
-  partnerAgeRange: string;
-  partnerHeightRange: string;
-  partnerEducation: string;
-  partnerLocation: string;
-  aboutMe: string;
   photos: string[];
   thumbnailPhotos?: string[];
   photoIds: number[];
@@ -67,20 +59,6 @@ export interface MatchRequestModel {
   responseDate: string | null;
   rawRequestDate: string;
   rawResponseDate: string | null;
-}
-
-export interface PaymentRecord {
-  id: number;
-  receiptNumber: string;
-  amount: number;
-  paymentDate: string;
-  paymentMode: string;
-  transactionReference: string;
-  status: PaymentStatus;
-  billGenerated: boolean;
-  adminRemarks: string;
-  subscriptionStart: string;
-  subscriptionExpiry: string;
 }
 
 export interface NotificationItem {

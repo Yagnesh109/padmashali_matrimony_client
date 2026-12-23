@@ -20,10 +20,10 @@ export const ImageCropModal: React.FC<{
   const [imgUrl, setImgUrl] = useState<string>('');
   const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null);
   const [crop, setCrop] = useState<CropRect>({
-    left: 0.05,
-    top: 0.05,
-    right: 0.95,
-    bottom: 0.95,
+    left: 0,
+    top: 0,
+    right: 1,
+    bottom: 1,
   });
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -129,7 +129,7 @@ export const ImageCropModal: React.FC<{
           return nextUrl;
         });
         setImgSize({ w: canvas.width, h: canvas.height });
-        setCrop({ left: 0.05, top: 0.05, right: 0.95, bottom: 0.95 });
+        setCrop({ left: 0, top: 0, right: 1, bottom: 1 });
       },
       'image/jpeg',
       0.92
@@ -243,7 +243,7 @@ export const ImageCropModal: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => setCrop({ left: 0.05, top: 0.05, right: 0.95, bottom: 0.95 })}
+            onClick={() => setCrop({ left: 0, top: 0, right: 1, bottom: 1 })}
             title="Reset"
             style={{
               background: 'rgba(255,255,255,0.1)',
@@ -287,22 +287,28 @@ export const ImageCropModal: React.FC<{
 
       {/* Crop Area */}
       <div
-        ref={containerRef}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
         style={{
           flex: 1,
-          position: 'relative',
-          overflow: 'hidden',
+          padding: 14,
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 16,
-          touchAction: 'none',
-          userSelect: 'none',
+          overflow: 'hidden',
         }}
       >
+        <div
+          ref={containerRef}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          style={{
+            flex: 1,
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            touchAction: 'none',
+            userSelect: 'none',
+          }}
+        >
         {imgUrl && (
           <img
             ref={imgRef}
@@ -367,6 +373,7 @@ export const ImageCropModal: React.FC<{
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

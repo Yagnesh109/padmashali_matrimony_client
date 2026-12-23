@@ -286,6 +286,7 @@ class ClientApiClient {
       query?: Record<string, unknown>;
       retryOn401?: boolean;
       notifyOn401?: boolean;
+      onResponse?: (resp: Response) => void;
     }
   ): Promise<T> {
     const retryOn401 = opts?.retryOn401 ?? true;
@@ -316,6 +317,7 @@ class ClientApiClient {
     }
 
     if (resp.ok) {
+      opts?.onResponse?.(resp);
       const text = await resp.text();
       return (text ? JSON.parse(text) : {}) as T;
     }
@@ -332,6 +334,26 @@ class ClientApiClient {
 
   get<T = unknown>(path: string, query?: Record<string, unknown>) {
     return this.request<T>('GET', path, { query });
+  }
+
+  async getWithTotal<T = unknown>(
+    path: string,
+    query?: Record<string, unknown>
+  ): Promise<{ data: T; total: number | null }> {
+    let total: number | null = null;
+    const data = await this.request<T>('GET', path, {
+      query,
+      onResponse: (resp) => {
+        const raw = resp.headers.get('X-Total-Count');
+        if (raw !== null) {
+          const parsed = Number(raw);
+          if (Number.isFinite(parsed) && parsed >= 0) {
+            total = parsed;
+          }
+        }
+      },
+    });
+    return { data, total };
   }
 
   post<T = unknown>(path: string, body?: unknown, query?: Record<string, unknown>) {
@@ -385,31 +407,6 @@ class ClientApiClient {
       this.clearSession();
       this.onSessionExpired?.(msg);
     }
-    throw new ApiException(msg, resp.status);
-  }
-
-  async downloadReceiptPdf(paymentId: number): Promise<Blob> {
-    const doFetch = () => {
-      const headers: Record<string, string> = {};
-      if (this.accessToken) headers.Authorization = `Bearer ${this.accessToken}`;
-      return fetch(this.buildUrl(`/api/payments/${paymentId}/receipt`), {
-        method: 'GET',
-        headers,
-      });
-    };
-
-    let resp = await doFetch();
-    if (resp.status === 401 && this.refreshToken) {
-      const refreshed = await this.tryRefreshSession();
-      if (refreshed) {
-        resp = await doFetch();
-      }
-    }
-
-    if (resp.ok) {
-      return await resp.blob();
-    }
-    const msg = await this.extractError(resp);
     throw new ApiException(msg, resp.status);
   }
 }

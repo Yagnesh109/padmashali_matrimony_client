@@ -1,8 +1,10 @@
 import React from 'react';
 import {
+  ArrowLeft,
   Bell,
   CheckCheck,
   ExternalLink,
+  FileText,
   Globe,
   Mail,
   MapPin,
@@ -102,7 +104,10 @@ const extractYouTubeVideoId = (rawUrl: string): string | null => {
   }
 };
 
-export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPrivacy }) => {
+export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () => void }> = ({
+  onOpenPrivacy,
+  onOpenTerms,
+}) => {
   const { tr } = useLanguage();
   const { company, currentUser } = useStore();
 
@@ -238,44 +243,50 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
       </div>
 
       {/* Terms & Conditions Card */}
-      <div
+      <button
+        type="button"
+        onClick={onOpenTerms}
         style={{
+          width: '100%',
           background: '#ffffff',
           borderRadius: 18,
           border: '1px solid #E2E8F0',
           boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
-          overflow: 'hidden',
+          padding: '14px 18px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          cursor: onOpenTerms ? 'pointer' : 'default',
+          textAlign: 'left',
         }}
       >
-        <div
-          style={{
-            background: '#E0F2FE',
-            padding: '13px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <Shield size={18} color="#0284C7" />
-          <span style={{ fontSize: 15.5, fontWeight: 700, color: '#0F172A' }}>
-            {tr('Terms & Conditions')}
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 10,
+              background: '#E0F2FE',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#0284C7',
+              flexShrink: 0,
+            }}
+          >
+            <FileText size={18} />
+          </div>
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>
+              {tr('Terms & Conditions')}
+            </div>
+            <div style={{ fontSize: 12.5, color: '#0284C7', marginTop: 2 }}>
+              {tr('View Terms & Conditions')}
+            </div>
+          </div>
         </div>
-        <div style={{ padding: 18, fontSize: 13.5, lineHeight: 1.6, color: '#475569', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {company.termsAndConditions?.trim() ? (
-            <div style={{ whiteSpace: 'pre-wrap' }}>{company.termsAndConditions.trim()}</div>
-          ) : (
-            <>
-              <div>
-                {tr('Accounts are created and verified by Namo Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.')}
-              </div>
-              <div style={{ fontWeight: 600, color: '#0F172A' }}>
-                {tr('Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.')}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+        <ExternalLink size={16} color="#0284C7" />
+      </button>
 
       {/* Privacy Policy Card */}
       <button
@@ -472,6 +483,74 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void }> = ({ onOpenPriva
           >
             <Globe size={22} />
           </a>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const TermsAndConditionsPage: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
+  const { tr } = useLanguage();
+  const { company } = useStore();
+
+  return (
+    <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {onBack && (
+        <div>
+          <button type="button" className="btn btn-outline" onClick={onBack} style={{ padding: '8px 14px' }}>
+            <ArrowLeft size={16} />
+            <span>{tr('Back')}</span>
+          </button>
+        </div>
+      )}
+      <div
+        style={{
+          background: '#ffffff',
+          borderRadius: 18,
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            background: '#E0F2FE',
+            padding: '14px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <FileText size={18} color="#0284C7" />
+          <span style={{ fontSize: 16, fontWeight: 800, color: '#0F172A' }}>
+            {tr('Terms & Conditions')}
+          </span>
+        </div>
+        <div
+          style={{
+            padding: 18,
+            fontSize: 14,
+            lineHeight: 1.7,
+            color: '#334155',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+        >
+          {company.termsAndConditions?.trim() ? (
+            <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              {company.termsAndConditions.trim()}
+            </div>
+          ) : (
+            <>
+              <div>
+                {tr('Accounts are created and verified by Namo Matrimony Admin. Subscriptions grant matchmaking access for the agreed period. Profile photos and family details are strictly confidential.')}
+              </div>
+              <div style={{ fontWeight: 600, color: '#0F172A' }}>
+                {tr('Upon mutual acceptance between the Bride and Groom, the Groom is required to pay ₹11,000 and the Bride is required to pay ₹5,000 to the Admin as a matchmaking facilitation fee.')}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

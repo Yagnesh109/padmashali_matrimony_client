@@ -22,7 +22,8 @@ export type NavTab =
   | 'payment'
   | 'info'
   | 'notifications'
-  | 'privacy';
+  | 'privacy'
+  | 'terms';
 
 export const AppShell: React.FC<{
   activeTab: NavTab;
