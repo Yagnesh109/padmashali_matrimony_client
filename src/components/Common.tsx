@@ -278,6 +278,8 @@ export const ProfileCard: React.FC<{
           <img
             src={safeMediaUrl(displayPhoto)}
             alt={profile.fullName}
+            loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
             style={{
               width: '100%',

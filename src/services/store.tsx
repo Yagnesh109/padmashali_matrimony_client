@@ -10,7 +10,6 @@ import type {
   UserRole,
 } from '../types/models';
 import { apiClient } from './apiClient';
-import { precacheAdImages } from './imageCache';
 
 export interface AdvertisementItem {
   id: number;
@@ -19,7 +18,7 @@ export interface AdvertisementItem {
   thumbnailUrl: string;
 }
 
-export const BROWSE_PAGE_SIZE = 6;
+export const BROWSE_PAGE_SIZE = 12;
 
 interface StoreState {
   role: UserRole | null;
@@ -33,13 +32,17 @@ interface StoreState {
   subscription: SubscriptionSummary;
   company: CompanyDetails;
   isLoading: boolean;
-  browsePage: number;
   browseTotalCount: number;
   browseSearch: string;
+  browseHasMore: boolean;
   isLoadingBrowsePage: boolean;
+  browseError: string | null;
+  browseScrollY: number;
+  setBrowseScrollY: (y: number) => void;
   lastError: string | null;
   loadAll: (role: UserRole) => Promise<void>;
-  loadBrowsePage: (pageIndex: number, searchQuery?: string) => Promise<void>;
+  loadMoreBrowse: () => Promise<void>;
+  searchBrowse: (searchQuery: string) => Promise<void>;
   sendMatchRequest: (groomId: number) => Promise<void>;
   respondMatchRequest: (requestId: number, action: 'ACCEPT' | 'REJECT') => Promise<void>;
   patchMyProfile: (payload: Record<string, unknown>) => Promise<ProfileModel>;
@@ -146,6 +149,9 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
   });
 
   const kundliUrl = kundliImg ? String(kundliImg.image_url || '').trim() : '';
+  const kundliThumbUrl = kundliImg
+    ? String(kundliImg.thumbnail_url || '').trim() || kundliUrl
+    : '';
   const kundliImageId = kundliImg && kundliUrl ? Number(kundliImg.id) : null;
 
   const genderStr = String(json.gender || '').toUpperCase();
@@ -194,6 +200,7 @@ export function profileFromJson(json: Record<string, unknown>): ProfileModel {
     photoIds,
     primaryPhotoIndex,
     kundliUrl,
+    kundliThumbUrl,
     kundliImageId,
   };
 }
@@ -229,20 +236,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     useState<SubscriptionSummary>(DEFAULT_SUBSCRIPTION);
   const [company, setCompany] = useState<CompanyDetails>(DEFAULT_COMPANY);
   const [isLoading, setIsLoading] = useState(false);
-  const [browsePage, setBrowsePage] = useState(0);
   const [browseTotalCount, setBrowseTotalCount] = useState(0);
   const [browseSearch, setBrowseSearch] = useState('');
+  const [browseHasMore, setBrowseHasMore] = useState(false);
   const [isLoadingBrowsePage, setIsLoadingBrowsePage] = useState(false);
-  const browseCacheRef = useRef<Map<string, { items: ProfileModel[]; total: number }>>(new Map());
+  const [browseError, setBrowseError] = useState<string | null>(null);
+  const [browseScrollY, setBrowseScrollY] = useState(0);
+  const browseGenRef = useRef(0);
+  const inFlightSkipRef = useRef<number | null>(null);
+  const loadedSkipsRef = useRef<Set<number>>(new Set());
   const [lastError, setLastError] = useState<string | null>(null);
 
   const loadAll = useCallback(async (userRole: UserRole) => {
     setRole(userRole);
     setIsLoading(true);
     setLastError(null);
-    browseCacheRef.current.clear();
-    setBrowsePage(0);
+    browseGenRef.current += 1;
+    const gen = browseGenRef.current;
+    inFlightSkipRef.current = null;
+    loadedSkipsRef.current.clear();
     setBrowseSearch('');
+    setBrowseError(null);
+    setBrowseScrollY(0);
 
     try {
       const [meRes, subsRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes, adsRes] =
@@ -294,7 +309,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         })
         .filter((a) => a.imageUrl.length > 0);
       setAdvertisements(mappedAds);
-      void precacheAdImages(mappedAds.map((a) => a.thumbnailUrl));
 
       // Subscription summary
       const subsList = Array.isArray(subsRes) ? subsRes : [];
@@ -394,6 +408,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       });
       setSharedProfiles(mappedShared);
 
+      if (gen !== browseGenRef.current) return;
+
       if (userRole === 'BRIDE') {
         setBrides([]);
         const paged = roleRes1 as { data: Record<string, unknown>[]; total: number | null };
@@ -402,7 +418,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         const mappedGrooms = groomsRaw.map((e) => profileFromJson(e));
         setGrooms(mappedGrooms);
         setBrowseTotalCount(total);
-        browseCacheRef.current.set(`BRIDE::0`, { items: mappedGrooms, total });
+        setBrowseHasMore(
+          mappedGrooms.length === BROWSE_PAGE_SIZE && mappedGrooms.length < total
+        );
+        loadedSkipsRef.current.add(0);
 
         const groomById = new Map<number, ProfileModel>();
         mappedGrooms.forEach((g) => groomById.set(g.backendId, g));
@@ -449,7 +468,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         const mappedBrides = bridesRaw.map((e) => profileFromJson(e));
         setBrides(mappedBrides);
         setBrowseTotalCount(total);
-        browseCacheRef.current.set(`GROOM::0`, { items: mappedBrides, total });
+        setBrowseHasMore(
+          mappedBrides.length === BROWSE_PAGE_SIZE && mappedBrides.length < total
+        );
+        loadedSkipsRef.current.add(0);
 
         const brideById = new Map<number, ProfileModel>();
         mappedBrides.forEach((b) => brideById.set(b.backendId, b));
@@ -496,23 +518,86 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, []);
 
-  const loadBrowsePage = useCallback(
-    async (pageIndex: number, searchQuery?: string) => {
-      if (!role) return;
-      const safePage = Math.max(0, pageIndex);
-      const q = (searchQuery ?? browseSearch).trim();
-      const cacheKey = `${role}:${q}:${safePage}`;
-      const cached = browseCacheRef.current.get(cacheKey);
-      if (cached) {
-        if (role === 'BRIDE') setGrooms(cached.items);
-        else setBrides(cached.items);
-        setBrowsePage(safePage);
-        setBrowseTotalCount(cached.total);
-        setBrowseSearch(q);
-        return;
-      }
+  const loadMoreBrowse = useCallback(async () => {
+    if (!role || !browseHasMore || isLoadingBrowsePage) return;
+    const currentList = role === 'BRIDE' ? grooms : brides;
+    const nextSkip = currentList.length;
+    if (
+      inFlightSkipRef.current === nextSkip ||
+      loadedSkipsRef.current.has(nextSkip)
+    ) {
+      return;
+    }
 
+    const gen = browseGenRef.current;
+    const q = browseSearch;
+    inFlightSkipRef.current = nextSkip;
+    setIsLoadingBrowsePage(true);
+    setBrowseError(null);
+
+    try {
+      const endpoint =
+        role === 'BRIDE' ? '/api/bride/grooms' : '/api/groom/brides';
+      const { data, total } = await apiClient.getWithTotal<
+        Record<string, unknown>[]
+      >(endpoint, {
+        limit: BROWSE_PAGE_SIZE,
+        skip: nextSkip,
+        search: q || undefined,
+      });
+
+      if (gen !== browseGenRef.current) return;
+
+      const list = Array.isArray(data) ? data : [];
+      const mapped = list.map((e) => profileFromJson(e));
+      loadedSkipsRef.current.add(nextSkip);
+
+      const setter = role === 'BRIDE' ? setGrooms : setBrides;
+      let mergedLength = nextSkip + mapped.length;
+      setter((prev) => {
+        const seen = new Set(prev.map((p) => p.backendId));
+        const merged = [...prev];
+        mapped.forEach((p) => {
+          if (!seen.has(p.backendId)) merged.push(p);
+        });
+        mergedLength = merged.length;
+        return merged;
+      });
+
+      const resolvedTotal = total ?? mergedLength;
+      setBrowseTotalCount(resolvedTotal);
+      setBrowseHasMore(
+        mapped.length === BROWSE_PAGE_SIZE && mergedLength < resolvedTotal
+      );
+    } catch (e) {
+      if (gen !== browseGenRef.current) return;
+      setBrowseError(e instanceof Error ? e.message : String(e));
+    } finally {
+      if (inFlightSkipRef.current === nextSkip) {
+        inFlightSkipRef.current = null;
+      }
+      if (gen === browseGenRef.current) {
+        setIsLoadingBrowsePage(false);
+      }
+    }
+  }, [role, browseHasMore, isLoadingBrowsePage, grooms, brides, browseSearch]);
+
+  const searchBrowse = useCallback(
+    async (searchQuery: string) => {
+      if (!role) return;
+      const q = searchQuery.trim();
+      browseGenRef.current += 1;
+      const gen = browseGenRef.current;
+      inFlightSkipRef.current = 0;
+      loadedSkipsRef.current.clear();
+      setBrowseSearch(q);
+      setBrowseError(null);
+      setBrowseHasMore(false);
       setIsLoadingBrowsePage(true);
+      setBrowseScrollY(0);
+      if (role === 'BRIDE') setGrooms([]);
+      else setBrides([]);
+
       try {
         const endpoint =
           role === 'BRIDE' ? '/api/bride/grooms' : '/api/groom/brides';
@@ -520,27 +605,35 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           Record<string, unknown>[]
         >(endpoint, {
           limit: BROWSE_PAGE_SIZE,
-          skip: safePage * BROWSE_PAGE_SIZE,
+          skip: 0,
           search: q || undefined,
         });
+
+        if (gen !== browseGenRef.current) return;
+
         const list = Array.isArray(data) ? data : [];
         const mapped = list.map((e) => profileFromJson(e));
-        const resolvedTotal =
-          total ?? safePage * BROWSE_PAGE_SIZE + mapped.length;
-        browseCacheRef.current.set(cacheKey, {
-          items: mapped,
-          total: resolvedTotal,
-        });
+        loadedSkipsRef.current.add(0);
+        const resolvedTotal = total ?? mapped.length;
         if (role === 'BRIDE') setGrooms(mapped);
         else setBrides(mapped);
-        setBrowsePage(safePage);
         setBrowseTotalCount(resolvedTotal);
-        setBrowseSearch(q);
+        setBrowseHasMore(
+          mapped.length === BROWSE_PAGE_SIZE && mapped.length < resolvedTotal
+        );
+      } catch (e) {
+        if (gen !== browseGenRef.current) return;
+        setBrowseError(e instanceof Error ? e.message : String(e));
       } finally {
-        setIsLoadingBrowsePage(false);
+        if (inFlightSkipRef.current === 0) {
+          inFlightSkipRef.current = null;
+        }
+        if (gen === browseGenRef.current) {
+          setIsLoadingBrowsePage(false);
+        }
       }
     },
-    [role, browseSearch]
+    [role]
   );
 
   const sendMatchRequest = useCallback(
@@ -694,11 +787,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setGrooms([]);
     setBrides([]);
     setSharedProfiles([]);
-    browseCacheRef.current.clear();
-    setBrowsePage(0);
+    browseGenRef.current += 1;
+    inFlightSkipRef.current = null;
+    loadedSkipsRef.current.clear();
     setBrowseTotalCount(0);
     setBrowseSearch('');
+    setBrowseHasMore(false);
     setIsLoadingBrowsePage(false);
+    setBrowseError(null);
+    setBrowseScrollY(0);
     setRequests([]);
     setNotifications([]);
     setAdvertisements([]);
@@ -720,13 +817,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         subscription,
         company,
         isLoading,
-        browsePage,
         browseTotalCount,
         browseSearch,
+        browseHasMore,
         isLoadingBrowsePage,
+        browseError,
+        browseScrollY,
+        setBrowseScrollY,
         lastError,
         loadAll,
-        loadBrowsePage,
+        loadMoreBrowse,
+        searchBrowse,
         sendMatchRequest,
         respondMatchRequest,
         patchMyProfile,

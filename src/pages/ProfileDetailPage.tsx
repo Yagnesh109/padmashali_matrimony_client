@@ -64,7 +64,6 @@ export const ProfileDetailPage: React.FC<{
       ? profile.thumbnailPhotos
       : profile.photos;
   const biodataPhoto = profile.photos[0] || '';
-  const biodataThumb = thumbSource[0] || biodataPhoto;
   const galleryPhotos = profile.photos.length > 1 ? profile.photos.slice(1) : [];
   const galleryThumbs = thumbSource.length > 1 ? thumbSource.slice(1) : galleryPhotos;
 
@@ -210,17 +209,21 @@ export const ProfileDetailPage: React.FC<{
               cursor: 'pointer',
             }}
           >
-            <img
-              src={biodataThumb}
-              alt="Biodata"
+            <div
               style={{
                 width: 66,
                 height: 86,
-                objectFit: 'cover',
                 borderRadius: 10,
+                background: '#E0F2FE',
                 border: '1px solid #BAE6FD',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
-            />
+            >
+              <FileText size={28} color="#0284C7" />
+            </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700, fontSize: 14.5 }}>{tr('Biodata Document')}</div>
               <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>
@@ -258,17 +261,21 @@ export const ProfileDetailPage: React.FC<{
               cursor: 'pointer',
             }}
           >
-            <img
-              src={profile.kundliUrl}
-              alt="Kundli"
+            <div
               style={{
                 width: 66,
                 height: 86,
-                objectFit: 'cover',
                 borderRadius: 10,
+                background: '#E0F2FE',
                 border: '1px solid #BAE6FD',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
-            />
+            >
+              <FileText size={28} color="#0284C7" />
+            </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700, fontSize: 14.5 }}>{tr('Kundli Image')}</div>
               <div style={{ fontSize: 12.5, color: '#64748B', marginTop: 3 }}>

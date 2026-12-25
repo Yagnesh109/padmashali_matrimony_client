@@ -48,6 +48,7 @@ export interface ProfileModel {
   photoIds: number[];
   primaryPhotoIndex: number;
   kundliUrl: string;
+  kundliThumbUrl: string;
   kundliImageId: number | null;
 }
 

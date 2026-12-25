@@ -32,6 +32,7 @@ class ClientApiClient {
   requiresConsent = false;
   onSessionExpired?: (message: string) => void;
   private refreshPromise: Promise<UserRole | null> | null = null;
+  private lastRefreshError: ApiException | null = null;
 
   get hasSavedSession(): boolean {
     return Boolean(this.refreshToken && this.role);
@@ -187,6 +188,7 @@ class ClientApiClient {
     if (!this.refreshToken) return null;
     if (this.refreshPromise) return this.refreshPromise;
 
+    this.lastRefreshError = null;
     this.refreshPromise = (async () => {
       try {
         const resp = await fetch(this.buildUrl('/api/auth/refresh'), {
@@ -219,8 +221,22 @@ class ClientApiClient {
           this.clearSession();
           return null;
         }
+        if (resp.status === 429) {
+          this.lastRefreshError = new ApiException(
+            'Too many requests. Please try again in a moment.',
+            429
+          );
+          return this.role;
+        }
+        this.lastRefreshError = new ApiException(
+          'Server is temporarily unavailable. Please try again.',
+          resp.status
+        );
         return this.role;
       } catch {
+        this.lastRefreshError = new ApiException(
+          'Network error. Please check your connection and try again.'
+        );
         return this.role;
       } finally {
         this.refreshPromise = null;
@@ -308,6 +324,9 @@ class ClientApiClient {
       resp = await doFetch();
       if (resp.status === 401 && retryOn401 && this.refreshToken) {
         const refreshed = await this.tryRefreshSession();
+        if (this.lastRefreshError) {
+          throw this.lastRefreshError;
+        }
         if (refreshed) {
           resp = await doFetch();
         }
@@ -391,6 +410,9 @@ class ClientApiClient {
       resp = await doUpload();
       if (resp.status === 401 && this.refreshToken) {
         const refreshed = await this.tryRefreshSession();
+        if (this.lastRefreshError) {
+          throw this.lastRefreshError;
+        }
         if (refreshed) {
           resp = await doUpload();
         }

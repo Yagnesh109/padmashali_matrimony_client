@@ -752,17 +752,9 @@ export const MyProfilePage: React.FC<{
               cursor: hasBiodata ? 'pointer' : 'default',
             }}
           >
-            {hasBiodata ? (
-              <img
-                src={biodataUrl}
-                alt="Biodata"
-                style={{ width: 64, height: 84, objectFit: 'cover', borderRadius: 8 }}
-              />
-            ) : (
-              <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <FileText size={28} color="#0284C7" />
-              </div>
-            )}
+            <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FileText size={28} color="#0284C7" />
+            </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Biodata Document')}</div>
               <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
@@ -804,17 +796,9 @@ export const MyProfilePage: React.FC<{
               cursor: hasKundli ? 'pointer' : 'default',
             }}
           >
-            {hasKundli ? (
-              <img
-                src={kundliUrl}
-                alt="Kundli"
-                style={{ width: 64, height: 84, objectFit: 'cover', borderRadius: 8 }}
-              />
-            ) : (
-              <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <FileText size={28} color="#0284C7" />
-              </div>
-            )}
+            <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FileText size={28} color="#0284C7" />
+            </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Kundli Image')}</div>
               <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
