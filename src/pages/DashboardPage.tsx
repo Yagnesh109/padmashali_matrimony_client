@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
-import { useStore } from '../services/store';
+import { BROWSE_PAGE_SIZE, useStore } from '../services/store';
 import { ProfileCard, safeMediaUrl } from '../components/Common';
+
+const PAGE_SIZE = BROWSE_PAGE_SIZE;
 
 const AdPosterCard: React.FC<{
   ads: { src: string; fullSrc?: string; alt: string }[];
@@ -184,64 +186,59 @@ const AdPosterCard: React.FC<{
   );
 };
 
-const InfiniteProfileGrid: React.FC<{
+const PaginatedGrid: React.FC<{
   items: { profile: ProfileModel }[];
   ads: { src: string; fullSrc?: string; alt: string }[];
   emptyMessage: string;
   onSelect: (p: ProfileModel) => void;
-  hasMore: boolean;
-  isLoading: boolean;
-  error: string | null;
-  onLoadMore: () => void;
-  onRetry: () => void;
-}> = ({
-  items,
-  ads,
-  emptyMessage,
-  onSelect,
-  hasMore,
-  isLoading,
-  error,
-  onLoadMore,
-  onRetry,
-}) => {
+  serverPagination: {
+    page: number;
+    totalItems: number;
+    isLoading: boolean;
+    onPageChange: (page: number) => void;
+  };
+}> = ({ items, ads, emptyMessage, onSelect, serverPagination }) => {
   const { tr } = useLanguage();
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
   const [zoomAd, setZoomAd] = useState<{ src: string; alt: string } | null>(null);
 
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el || !hasMore || isLoading || error) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          onLoadMore();
-        }
-      },
-      { rootMargin: '250px' }
+  if (items.length === 0 && !serverPagination.isLoading) {
+    return (
+      <div className="card" style={{ padding: 36, textAlign: 'center', color: '#64748B' }}>
+        {emptyMessage}
+      </div>
     );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasMore, isLoading, error, onLoadMore]);
+  }
+
+  const totalCount = serverPagination.totalItems;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const safePage = Math.min(serverPagination.page, totalPages - 1);
+  const isBusy = serverPagination.isLoading;
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(0, Math.min(totalPages - 1, nextPage));
+    serverPagination.onPageChange(clamped);
+    if (listTopRef.current) {
+      listTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   return (
-    <div>
-      {items.length === 0 && !isLoading && !error ? (
-        <div className="card" style={{ padding: 36, textAlign: 'center', color: '#64748B' }}>
-          {emptyMessage}
-        </div>
-      ) : (
-        <div className="profile-grid">
-          {items.map(({ profile }) => (
-            <ProfileCard
-              key={profile.backendId}
-              profile={profile}
-              onClick={() => onSelect(profile)}
-            />
-          ))}
-        </div>
-      )}
+    <div ref={listTopRef}>
+      <div
+        className="profile-grid"
+        style={{ opacity: isBusy ? 0.55 : 1, transition: 'opacity 0.15s ease' }}
+      >
+        {items.map(({ profile }) => (
+          <ProfileCard
+            key={profile.backendId}
+            profile={profile}
+            onClick={() => onSelect(profile)}
+          />
+        ))}
+      </div>
 
       {zoomAd && (
         <div
@@ -295,60 +292,60 @@ const InfiniteProfileGrid: React.FC<{
         </div>
       )}
 
-      <div ref={sentinelRef} style={{ height: 1 }} />
-
-      {isLoading && (
+      {(totalCount > 0 || isBusy) && (
         <div
           style={{
             marginTop: 18,
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            color: '#0C4A6E',
-            fontSize: 13.5,
-            fontWeight: 600,
-          }}
-        >
-          <span
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: '50%',
-              background: '#0284C7',
-              display: 'inline-block',
-              animation: 'skPulse 1.4s ease-in-out infinite',
-            }}
-          />
-          <span>{tr('Loading...')}</span>
-        </div>
-      )}
-
-      {error && !isLoading && (
-        <div
-          style={{
-            marginTop: 16,
-            padding: 14,
-            borderRadius: 12,
-            background: '#FEF2F2',
-            border: '1px solid #FECACA',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
             flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
             gap: 10,
-            color: '#991B1B',
-            fontSize: 13,
           }}
         >
-          <span>{error}</span>
           <button
             type="button"
             className="btn btn-outline"
-            onClick={onRetry}
-            style={{ padding: '6px 14px', fontSize: 13 }}
+            disabled={safePage === 0 || isBusy}
+            onClick={() => goToPage(safePage - 1)}
+            style={{
+              padding: '7px 14px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              opacity: safePage === 0 || isBusy ? 0.45 : 1,
+              cursor: safePage === 0 || isBusy ? 'not-allowed' : 'pointer',
+            }}
           >
-            {tr('Retry')}
+            <ChevronLeft size={16} />
+            <span>{tr('Prev')}</span>
+          </button>
+          <span
+            style={{
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: '#0C4A6E',
+              padding: '0 4px',
+            }}
+          >
+            {tr('Page')} {safePage + 1} {tr('of')} {totalPages}
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={safePage >= totalPages - 1 || isBusy}
+            onClick={() => goToPage(safePage + 1)}
+            style={{
+              padding: '7px 14px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              opacity: safePage >= totalPages - 1 || isBusy ? 0.45 : 1,
+              cursor: safePage >= totalPages - 1 || isBusy ? 'not-allowed' : 'pointer',
+            }}
+          >
+            <span>{tr('Next')}</span>
+            <ChevronRight size={16} />
           </button>
         </div>
       )}
@@ -372,14 +369,13 @@ export const DashboardPage: React.FC<{
     brides,
     advertisements,
     subscription,
+    browsePage,
+    browseTotalCount,
     browseSearch,
-    browseHasMore,
     isLoadingBrowsePage,
-    browseError,
     browseScrollY,
     setBrowseScrollY,
-    loadMoreBrowse,
-    searchBrowse,
+    loadBrowsePage,
   } = useStore();
 
   const [search, setSearch] = useState(browseSearch);
@@ -397,10 +393,10 @@ export const DashboardPage: React.FC<{
     const trimmed = search.trim();
     if (trimmed === browseSearch) return;
     const timer = window.setTimeout(() => {
-      void searchBrowse(trimmed);
+      void loadBrowsePage(0, trimmed);
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [search, browseSearch, searchBrowse]);
+  }, [search, browseSearch, loadBrowsePage]);
 
   const isBride = role === 'BRIDE';
   const browsePool = isBride ? grooms : brides;
@@ -454,7 +450,7 @@ export const DashboardPage: React.FC<{
             </div>
           </div>
 
-          <InfiniteProfileGrid
+          <PaginatedGrid
             items={filteredProfiles}
             ads={advertisements.map((a, idx) => ({
               src: safeMediaUrl(a.thumbnailUrl || a.imageUrl),
@@ -470,16 +466,13 @@ export const DashboardPage: React.FC<{
               setBrowseScrollY(window.scrollY);
               onSelectProfile(p);
             }}
-            hasMore={browseHasMore}
-            isLoading={isLoadingBrowsePage}
-            error={browseError}
-            onLoadMore={() => void loadMoreBrowse()}
-            onRetry={() => {
-              if (filteredProfiles.length === 0) {
-                void searchBrowse(search);
-              } else {
-                void loadMoreBrowse();
-              }
+            serverPagination={{
+              page: browsePage,
+              totalItems: browseTotalCount,
+              isLoading: isLoadingBrowsePage,
+              onPageChange: (nextPage) => {
+                void loadBrowsePage(nextPage);
+              },
             }}
           />
         </>
