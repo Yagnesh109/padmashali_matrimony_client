@@ -16,8 +16,9 @@ const AdPosterCard: React.FC<{
   useEffect(() => {
     if (ads.length <= 1) return;
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       setIdx((prev) => (prev + 1) % ads.length);
-    }, 3000);
+    }, 6000);
     return () => window.clearInterval(timer);
   }, [ads.length]);
 
