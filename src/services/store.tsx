@@ -506,6 +506,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
             ''
         ),
         signatureUrl: String(comp.digital_signature_url || legalComp.digital_signature_url || ''),
+        adminContacts: Array.isArray(comp.admin_contacts)
+          ? (comp.admin_contacts as Record<string, unknown>[])
+              .map((a) => ({
+                name: String(a?.name || '').trim(),
+                phone: String(a?.phone || '').trim(),
+              }))
+              .filter((a) => a.name.length > 0 || a.phone.length > 0)
+              .slice(0, 4)
+          : [],
       });
 
       // Shared profiles from Admin

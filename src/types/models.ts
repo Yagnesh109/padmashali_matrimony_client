@@ -91,4 +91,5 @@ export interface CompanyDetails {
   termsAndConditions: string;
   privacyPolicy: string;
   signatureUrl: string;
+  adminContacts?: { name: string; phone: string }[];
 }

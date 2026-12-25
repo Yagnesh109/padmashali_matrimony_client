@@ -114,6 +114,10 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
   const contactName = company.companyName || 'Venkatesh Donta';
   const contactPhone = company.phone || '9028724449';
   const contactAddress = company.address || 'Solapur';
+  const adminContacts =
+    company.adminContacts && company.adminContacts.length > 0
+      ? company.adminContacts
+      : [{ name: contactName, phone: contactPhone }];
   const youtubeVideoId = extractYouTubeVideoId(company.applicationWorkingVideoUrl || '');
   const youtubeWatchUrl = youtubeVideoId
     ? `https://www.youtube.com/watch?v=${youtubeVideoId}`
@@ -159,62 +163,76 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
         </div>
 
         <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: '#E0F2FE',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#0284C7',
-                flexShrink: 0,
-              }}
-            >
-              <Mail size={18} />
-            </div>
-            <div>
-              <div style={{ fontSize: 12, color: '#64748B' }}>{tr('Name')}</div>
-              <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0F172A' }}>{contactName}</div>
-            </div>
-          </div>
-
-          <div style={{ height: 1, background: '#E2E8F0' }} />
-
-          <a
-            href={`tel:${contactPhone.trim()}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              textDecoration: 'none',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <div
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 10,
-                  background: '#E0F2FE',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#0284C7',
-                  flexShrink: 0,
-                }}
-              >
-                <Phone size={18} />
+          {adminContacts.map((admin, idx) => (
+            <React.Fragment key={`${admin.name}-${admin.phone}-${idx}`}>
+              {idx > 0 && <div style={{ height: 1, background: '#E2E8F0' }} />}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 10,
+                      background: '#E0F2FE',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#0284C7',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Mail size={18} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 12, color: '#64748B' }}>
+                      {adminContacts.length > 1 ? `${tr('Admin')} ${idx + 1}` : tr('Name')}
+                    </div>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0F172A' }}>
+                      {admin.name || '—'}
+                    </div>
+                    {admin.phone && (
+                      <a
+                        href={`tel:${admin.phone.trim()}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          marginTop: 4,
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: '#0284C7',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <Phone size={15} color="#0284C7" />
+                        <span>{admin.phone}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+                {admin.phone && (
+                  <a
+                    href={`tel:${admin.phone.trim()}`}
+                    aria-label={`Call ${admin.name || admin.phone}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 34,
+                      height: 34,
+                      borderRadius: 10,
+                      background: '#E0F2FE',
+                      color: '#0284C7',
+                      textDecoration: 'none',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Phone size={16} />
+                  </a>
+                )}
               </div>
-              <div>
-                <div style={{ fontSize: 12, color: '#64748B' }}>{tr('Phone')}</div>
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0284C7' }}>{contactPhone}</div>
-              </div>
-            </div>
-            <ExternalLink size={15} color="#0284C7" />
-          </a>
+            </React.Fragment>
+          ))}
 
           <div style={{ height: 1, background: '#E2E8F0' }} />
 
