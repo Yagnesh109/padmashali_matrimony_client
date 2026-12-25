@@ -160,6 +160,10 @@ export const MyProfilePage: React.FC<{
   const hasKundli = Boolean(p.kundliUrl);
   const kundliUrl = p.kundliUrl;
   const personalPhotos = p.photos.length > 1 ? p.photos.slice(1) : [];
+  const personalThumbPhotos =
+    p.thumbnailPhotos && p.thumbnailPhotos.length > 1
+      ? p.thumbnailPhotos.slice(1)
+      : personalPhotos;
 
   const openEdit = () => {
     const m = p.height.match(/(\d+)\s*ft\s*(\d+)/i);
@@ -899,6 +903,7 @@ export const MyProfilePage: React.FC<{
 
             const actualIdx = slotIdx + 1;
             const isPrimary = p.primaryPhotoIndex === actualIdx;
+            const thumbUrl = personalThumbPhotos[slotIdx] || url;
             return (
               <div
                 key={url}
@@ -925,7 +930,7 @@ export const MyProfilePage: React.FC<{
                   {label}
                 </div>
                 <img
-                  src={url}
+                  src={thumbUrl}
                   alt={`Photo ${slotIdx + 1}`}
                   onClick={() =>
                     setGallery({ images: personalPhotos, index: slotIdx, title: p.fullName })
