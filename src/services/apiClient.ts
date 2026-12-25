@@ -303,6 +303,7 @@ class ClientApiClient {
       retryOn401?: boolean;
       notifyOn401?: boolean;
       onResponse?: (resp: Response) => void;
+      signal?: AbortSignal;
     }
   ): Promise<T> {
     const retryOn401 = opts?.retryOn401 ?? true;
@@ -316,6 +317,7 @@ class ClientApiClient {
         method,
         headers,
         body: opts?.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        signal: opts?.signal,
       });
     };
 
@@ -357,11 +359,13 @@ class ClientApiClient {
 
   async getWithTotal<T = unknown>(
     path: string,
-    query?: Record<string, unknown>
+    query?: Record<string, unknown>,
+    signal?: AbortSignal
   ): Promise<{ data: T; total: number | null }> {
     let total: number | null = null;
     const data = await this.request<T>('GET', path, {
       query,
+      signal,
       onResponse: (resp) => {
         const raw = resp.headers.get('X-Total-Count');
         if (raw !== null) {

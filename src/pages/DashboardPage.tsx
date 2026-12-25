@@ -395,7 +395,7 @@ export const DashboardPage: React.FC<{
     if (trimmed === browseSearch) return;
     const timer = window.setTimeout(() => {
       void loadBrowsePage(0, trimmed);
-    }, 350);
+    }, 200);
     return () => window.clearTimeout(timer);
   }, [search, browseSearch, loadBrowsePage]);
 

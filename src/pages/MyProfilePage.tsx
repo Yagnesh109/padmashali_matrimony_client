@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   Edit3,
-  FileText,
+  FileCheck2,
   Lock,
   Plus,
   RotateCw,
@@ -727,8 +727,22 @@ export const MyProfilePage: React.FC<{
       {/* Separate Biodata & Kundli Sections */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
         <div className="card" style={{ padding: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontWeight: 700, fontSize: 16 }}>{tr('Biodata')}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 700, fontSize: 16 }}>{tr('Biodata')}</span>
+              <span
+                style={{
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  background: hasBiodata ? '#DCFCE7' : '#F1F5F9',
+                  color: hasBiodata ? '#15803D' : '#64748B',
+                }}
+              >
+                {hasBiodata ? tr('Uploaded') : tr('Not Uploaded')}
+              </span>
+            </div>
             <button
               type="button"
               className="btn btn-outline"
@@ -741,26 +755,47 @@ export const MyProfilePage: React.FC<{
             </button>
           </div>
           <div
-            onClick={() =>
-              hasBiodata &&
-              setGallery({ images: [biodataUrl], index: 0, title: tr('Biodata') })
-            }
+            onClick={() => {
+              if (hasBiodata) {
+                setGallery({ images: [biodataUrl], index: 0, title: tr('Biodata') });
+              } else if (!busy) {
+                triggerPick('upload', 0);
+              }
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 14,
               padding: 12,
               borderRadius: 12,
-              background: '#F4FAFF',
-              border: '1px solid #BAE6FD',
-              cursor: hasBiodata ? 'pointer' : 'default',
+              background: hasBiodata ? '#F4FAFF' : '#F8FAFC',
+              border: hasBiodata ? '1px solid #BAE6FD' : '1.5px dashed #CBD5E1',
+              cursor: 'pointer',
             }}
           >
-            <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <FileText size={28} color="#0284C7" />
+            <div
+              style={{
+                width: 64,
+                height: 84,
+                borderRadius: 8,
+                background: hasBiodata ? '#DCFCE7' : '#FFFFFF',
+                border: hasBiodata ? '1px solid #86EFAC' : '1.5px dashed #CBD5E1',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {hasBiodata ? (
+                <FileCheck2 size={28} color="#16A34A" />
+              ) : (
+                <Upload size={24} color="#94A3B8" />
+              )}
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Biodata Document')}</div>
+              <div style={{ fontWeight: 700, fontSize: 14, color: hasBiodata ? '#0F172A' : '#475569' }}>
+                {tr('Biodata Document')}
+              </div>
               <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
                 {hasBiodata ? tr('Tap to view full screen') : tr('Upload your biodata card image')}
               </div>
@@ -769,10 +804,24 @@ export const MyProfilePage: React.FC<{
         </div>
 
         <div className="card" style={{ padding: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ fontWeight: 700, fontSize: 16 }}>
-              {tr('Kundli')} <span style={{ fontSize: 12.5, fontWeight: 500, color: '#64748B' }}>({tr('Optional')})</span>
-            </span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 700, fontSize: 16 }}>
+                {tr('Kundli')} <span style={{ fontSize: 12.5, fontWeight: 500, color: '#64748B' }}>({tr('Optional')})</span>
+              </span>
+              <span
+                style={{
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  background: hasKundli ? '#DCFCE7' : '#F1F5F9',
+                  color: hasKundli ? '#15803D' : '#64748B',
+                }}
+              >
+                {hasKundli ? tr('Uploaded') : tr('Not Uploaded')}
+              </span>
+            </div>
             <button
               type="button"
               className="btn btn-outline"
@@ -785,26 +834,47 @@ export const MyProfilePage: React.FC<{
             </button>
           </div>
           <div
-            onClick={() =>
-              hasKundli &&
-              setGallery({ images: [kundliUrl], index: 0, title: tr('Kundli') })
-            }
+            onClick={() => {
+              if (hasKundli) {
+                setGallery({ images: [kundliUrl], index: 0, title: tr('Kundli') });
+              } else if (!busy) {
+                triggerPick('upload', -1);
+              }
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 14,
               padding: 12,
               borderRadius: 12,
-              background: '#F4FAFF',
-              border: '1px solid #BAE6FD',
-              cursor: hasKundli ? 'pointer' : 'default',
+              background: hasKundli ? '#F4FAFF' : '#F8FAFC',
+              border: hasKundli ? '1px solid #BAE6FD' : '1.5px dashed #CBD5E1',
+              cursor: 'pointer',
             }}
           >
-            <div style={{ width: 64, height: 84, borderRadius: 8, background: '#E0F2FE', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <FileText size={28} color="#0284C7" />
+            <div
+              style={{
+                width: 64,
+                height: 84,
+                borderRadius: 8,
+                background: hasKundli ? '#DCFCE7' : '#FFFFFF',
+                border: hasKundli ? '1px solid #86EFAC' : '1.5px dashed #CBD5E1',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {hasKundli ? (
+                <FileCheck2 size={28} color="#16A34A" />
+              ) : (
+                <Upload size={24} color="#94A3B8" />
+              )}
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 14 }}>{tr('Kundli Image')}</div>
+              <div style={{ fontWeight: 700, fontSize: 14, color: hasKundli ? '#0F172A' : '#475569' }}>
+                {tr('Kundli Image')}
+              </div>
               <div style={{ fontSize: 12, color: '#64748B', marginTop: 3 }}>
                 {hasKundli ? tr('Tap to view full screen') : tr('Optional — Upload your kundli image')}
               </div>

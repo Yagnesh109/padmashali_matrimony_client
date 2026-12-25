@@ -247,6 +247,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     Map<string, Promise<{ items: ProfileModel[]; total: number } | null>>
   >(new Map());
   const browseGenRef = useRef(0);
+  const browseAbortRef = useRef<AbortController | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
 
   const preloadCardThumbnails = useCallback((profiles: ProfileModel[]) => {
@@ -289,12 +290,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
       const endpoint =
         userRole === 'BRIDE' ? '/api/bride/grooms' : '/api/groom/brides';
+      const controller = new AbortController();
+      if (pageIndex === 0) {
+        browseAbortRef.current?.abort();
+        browseAbortRef.current = controller;
+      }
       const promise = apiClient
-        .getWithTotal<Record<string, unknown>[]>(endpoint, {
-          limit: BROWSE_PAGE_SIZE,
-          skip: pageIndex * BROWSE_PAGE_SIZE,
-          search: q || undefined,
-        })
+        .getWithTotal<Record<string, unknown>[]>(
+          endpoint,
+          {
+            limit: BROWSE_PAGE_SIZE,
+            skip: pageIndex * BROWSE_PAGE_SIZE,
+            search: q || undefined,
+          },
+          controller.signal
+        )
         .then(({ data, total }) => {
           if (gen !== browseGenRef.current) return null;
           const list = Array.isArray(data) ? data : [];
@@ -649,6 +659,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         setBrowseTotalCount(res.total);
         setBrowseSearch(q);
         prefetchNextPage(role, safePage, res.total, q, gen);
+      } catch {
+        // Ignore aborted or failed search requests without crashing UI
       } finally {
         if (gen === browseGenRef.current) {
           setIsLoadingBrowsePage(false);
@@ -810,6 +822,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setBrides([]);
     setSharedProfiles([]);
     browseGenRef.current += 1;
+    browseAbortRef.current?.abort();
+    browseAbortRef.current = null;
     browseCacheRef.current.clear();
     inFlightBrowseRef.current.clear();
     setBrowsePage(0);
