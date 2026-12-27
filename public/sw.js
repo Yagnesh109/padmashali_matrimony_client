@@ -66,6 +66,14 @@ self.addEventListener('fetch', (event) => {
     }
   }
 
-  // Network-first pass-through for app shell and API requests
+  // Always fetch fresh HTML on navigations so installed PWAs pick up new deployments immediately
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' }).catch(() => fetch(request))
+    );
+    return;
+  }
+
+  // Network-first pass-through for app assets and API requests
   event.respondWith(fetch(request));
 });
