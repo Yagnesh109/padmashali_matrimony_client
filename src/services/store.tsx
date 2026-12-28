@@ -21,12 +21,18 @@ export interface AdvertisementItem {
 
 export const BROWSE_PAGE_SIZE = 6;
 
+export interface SharedProfileMeta {
+  shareId: number;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+}
+
 interface StoreState {
   role: UserRole | null;
   currentUser: ProfileModel | null;
   grooms: ProfileModel[];
   brides: ProfileModel[];
   sharedProfiles: ProfileModel[];
+  sharedProfileResponses: Record<number, SharedProfileMeta>;
   advertisements: AdvertisementItem[];
   requests: MatchRequestModel[];
   notifications: NotificationItem[];
@@ -44,6 +50,7 @@ interface StoreState {
   loadBrowsePage: (pageIndex: number, searchQuery?: string) => Promise<void>;
   sendMatchRequest: (groomId: number) => Promise<void>;
   respondMatchRequest: (requestId: number, action: 'ACCEPT' | 'REJECT') => Promise<void>;
+  respondSharedProfile: (shareId: number, status: 'ACCEPTED' | 'REJECTED') => Promise<void>;
   patchMyProfile: (payload: Record<string, unknown>) => Promise<ProfileModel>;
   uploadPhoto: (blob: Blob, filename: string) => Promise<void>;
   replacePhoto: (index: number, blob: Blob, filename: string) => Promise<void>;
@@ -228,6 +235,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [grooms, setGrooms] = useState<ProfileModel[]>([]);
   const [brides, setBrides] = useState<ProfileModel[]>([]);
   const [sharedProfiles, setSharedProfiles] = useState<ProfileModel[]>([]);
+  const [sharedProfileResponses, setSharedProfileResponses] = useState<Record<number, SharedProfileMeta>>({});
   const [requests, setRequests] = useState<MatchRequestModel[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [advertisements, setAdvertisements] = useState<AdvertisementItem[]>([]);
@@ -520,11 +528,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       // Shared profiles from Admin
       const sharedRaw = Array.isArray(sharedRes) ? sharedRes : [];
       const mappedShared: ProfileModel[] = [];
+      const nextSharedResponses: Record<number, SharedProfileMeta> = {};
       sharedRaw.forEach((entry) => {
         const sp = entry.shared_profile as Record<string, unknown> | undefined;
-        if (sp) mappedShared.push(profileFromJson(sp));
+        if (sp) {
+          const model = profileFromJson(sp);
+          mappedShared.push(model);
+          const rawStatus = String(entry.status || 'PENDING').toUpperCase();
+          const status: SharedProfileMeta['status'] =
+            rawStatus === 'ACCEPTED' || rawStatus === 'REJECTED' ? rawStatus : 'PENDING';
+          nextSharedResponses[model.backendId] = {
+            shareId: Number(entry.id),
+            status,
+          };
+        }
       });
       setSharedProfiles(mappedShared);
+      setSharedProfileResponses(nextSharedResponses);
 
       if (gen !== browseGenRef.current) return;
 
@@ -695,6 +715,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     [role, loadAll]
   );
 
+  const respondSharedProfile = useCallback(
+    async (shareId: number, status: 'ACCEPTED' | 'REJECTED') => {
+      const resp = await apiClient.patch<Record<string, unknown>>(
+        `/api/shared-profiles/${shareId}/respond`,
+        { status }
+      );
+      const targetProfileId = Number(resp.shared_profile_id || 0);
+      if (targetProfileId) {
+        setSharedProfileResponses((prev) => ({
+          ...prev,
+          [targetProfileId]: { shareId, status },
+        }));
+      }
+    },
+    []
+  );
+
   const patchMyProfile = useCallback(
     async (payload: Record<string, unknown>) => {
       const resp = await apiClient.patch<Record<string, unknown>>(
@@ -830,6 +867,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setGrooms([]);
     setBrides([]);
     setSharedProfiles([]);
+    setSharedProfileResponses({});
     browseGenRef.current += 1;
     browseAbortRef.current?.abort();
     browseAbortRef.current = null;
@@ -855,6 +893,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         grooms,
         brides,
         sharedProfiles,
+        sharedProfileResponses,
         advertisements,
         requests,
         notifications,
@@ -872,6 +911,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         loadBrowsePage,
         sendMatchRequest,
         respondMatchRequest,
+        respondSharedProfile,
         patchMyProfile,
         uploadPhoto,
         replacePhoto,

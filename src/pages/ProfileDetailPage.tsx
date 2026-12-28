@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, FileText, Phone, User } from 'lucide-react';
+import { ArrowLeft, Check, FileText, Phone, User, X } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
@@ -53,10 +53,30 @@ export const ProfileDetailPage: React.FC<{
   profile: ProfileModel;
   onBack: () => void;
   fullAccess?: boolean;
-}> = ({ profile, onBack, fullAccess = false }) => {
+  isSharedProfile?: boolean;
+}> = ({ profile, onBack, fullAccess = false, isSharedProfile = false }) => {
   const { tr } = useLanguage();
-  const { company } = useStore();
+  const { company, sharedProfileResponses, respondSharedProfile } = useStore();
   const [gallery, setGallery] = useState<{ images: string[]; index: number; title: string } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'ACCEPTED' | 'REJECTED' | null>(null);
+  const [isSubmittingResponse, setIsSubmittingResponse] = useState(false);
+  const [responseError, setResponseError] = useState<string | null>(null);
+
+  const shareMeta = isSharedProfile ? sharedProfileResponses[profile.backendId] : undefined;
+
+  const handleConfirmResponse = async () => {
+    if (!shareMeta || !confirmAction || isSubmittingResponse) return;
+    setIsSubmittingResponse(true);
+    setResponseError(null);
+    try {
+      await respondSharedProfile(shareMeta.shareId, confirmAction);
+      setConfirmAction(null);
+    } catch (err) {
+      setResponseError(err instanceof Error ? err.message : 'Failed to save response');
+    } finally {
+      setIsSubmittingResponse(false);
+    }
+  };
 
   const contactPhone = company.phone || '9028724449';
   const thumbSource =
@@ -340,6 +360,179 @@ export const ProfileDetailPage: React.FC<{
             <Phone size={18} />
             <span>{tr('Contact Admin')}</span>
           </a>
+        </div>
+      )}
+
+      {isSharedProfile && shareMeta && (
+        <div
+          className="card"
+          style={{
+            padding: 16,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+        >
+          {shareMeta.status === 'PENDING' ? (
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setResponseError(null);
+                  setConfirmAction('ACCEPTED');
+                }}
+                style={{
+                  flex: 1,
+                  minWidth: 140,
+                  padding: '12px 16px',
+                  fontSize: 15,
+                  fontWeight: 700,
+                  background: '#16A34A',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 10,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                }}
+              >
+                <Check size={18} />
+                <span>{tr('Accept')}</span>
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setResponseError(null);
+                  setConfirmAction('REJECTED');
+                }}
+                style={{
+                  flex: 1,
+                  minWidth: 140,
+                  padding: '12px 16px',
+                  fontSize: 15,
+                  fontWeight: 700,
+                  background: '#DC2626',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 10,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                }}
+              >
+                <X size={18} />
+                <span>{tr('Reject')}</span>
+              </button>
+            </div>
+          ) : (
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 10,
+                background: shareMeta.status === 'ACCEPTED' ? '#DCFCE7' : '#FEE2E2',
+                border: `1px solid ${shareMeta.status === 'ACCEPTED' ? '#86EFAC' : '#FCA5A5'}`,
+                color: shareMeta.status === 'ACCEPTED' ? '#166534' : '#991B1B',
+                fontWeight: 700,
+                fontSize: 14.5,
+                textAlign: 'center',
+              }}
+            >
+              Response recorded : {shareMeta.status === 'ACCEPTED' ? tr('Accepted') : tr('Rejected')}
+            </div>
+          )}
+
+          <div
+            style={{
+              fontSize: 13,
+              lineHeight: 1.5,
+              color: '#334155',
+              background: '#F8FAFC',
+              border: '1px solid #E2E8F0',
+              borderRadius: 8,
+              padding: '10px 12px',
+              textAlign: 'center',
+              fontWeight: 600,
+            }}
+          >
+            Click accept if are you interested in profile. Click reject if you don&apos;t like profile.
+          </div>
+        </div>
+      )}
+
+      {confirmAction && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 1000,
+          }}
+          onClick={() => !isSubmittingResponse && setConfirmAction(null)}
+        >
+          <div
+            className="card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 400,
+              padding: 20,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0F172A' }}>
+              {confirmAction === 'ACCEPTED' ? tr('Confirm Accept') : tr('Confirm Reject')}
+            </h3>
+            <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>
+              {confirmAction === 'ACCEPTED'
+                ? `Are you sure you want to accept ${profile.fullName}'s profile?`
+                : `Are you sure you want to reject ${profile.fullName}'s profile?`}
+            </p>
+            {responseError && (
+              <div style={{ fontSize: 13, color: '#DC2626', fontWeight: 600 }}>
+                {responseError}
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={isSubmittingResponse}
+                onClick={() => setConfirmAction(null)}
+              >
+                {tr('Cancel')}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                disabled={isSubmittingResponse}
+                onClick={handleConfirmResponse}
+                style={{
+                  background: confirmAction === 'ACCEPTED' ? '#16A34A' : '#DC2626',
+                  color: '#fff',
+                  border: 'none',
+                  fontWeight: 700,
+                }}
+              >
+                {isSubmittingResponse
+                  ? tr('Saving...')
+                  : confirmAction === 'ACCEPTED'
+                    ? tr('Yes, Accept')
+                    : tr('Yes, Reject')}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

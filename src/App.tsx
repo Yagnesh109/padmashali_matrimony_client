@@ -259,6 +259,7 @@ const AppContent: React.FC = () => {
         <ProfileDetailPage
           profile={selectedProfile}
           fullAccess={false}
+          isSharedProfile={selectedFromShared}
           onBack={() => {
             setSelectedProfileId(null);
             setSelectedFromShared(false);
