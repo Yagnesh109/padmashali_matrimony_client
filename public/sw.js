@@ -1,3 +1,4 @@
+const SW_VERSION = '2026-12-28-v2';
 const IMAGE_CACHE_NAME = 'ik-images-v1';
 const MAX_CACHED_IMAGES = 500;
 

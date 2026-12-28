@@ -292,14 +292,10 @@ export const ProfileDetailPage: React.FC<{
         rows={[
           ['Father', profile.fatherName],
           ['Mother', profile.motherName],
-          ...(fullAccess
-            ? ([
-                ['Brothers', profile.brothers],
-                ['Brother Details', profile.brotherDetails],
-                ['Sisters', profile.sisters],
-                ['Sister Details', profile.sisterDetails],
-              ] as [string, string][])
-            : []),
+          ['Brothers', profile.brothers],
+          ['Brother Details', profile.brotherDetails],
+          ['Sisters', profile.sisters],
+          ['Sister Details', profile.sisterDetails],
         ]}
       />
 

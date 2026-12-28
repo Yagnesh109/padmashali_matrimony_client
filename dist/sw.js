@@ -1,3 +1,4 @@
+const SW_VERSION = '2026-12-28-v2';
 const IMAGE_CACHE_NAME = 'ik-images-v1';
 const MAX_CACHED_IMAGES = 500;
 
@@ -66,6 +67,14 @@ self.addEventListener('fetch', (event) => {
     }
   }
 
-  // Network-first pass-through for app shell and API requests
+  // Always fetch fresh HTML on navigations so installed PWAs pick up new deployments immediately
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' }).catch(() => fetch(request))
+    );
+    return;
+  }
+
+  // Network-first pass-through for app assets and API requests
   event.respondWith(fetch(request));
 });
