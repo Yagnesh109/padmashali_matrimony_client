@@ -13,7 +13,6 @@ import {
   Play,
   Shield,
 } from 'lucide-react';
-import { apiClient } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
 import { useStore } from '../services/store';
 
@@ -429,8 +428,29 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
               }}
             >
               <img
-                src={`https://img.youtube.com/vi/${youtubeVideoId}/hqdefault.jpg`}
+                src={`https://i.ytimg.com/vi/${youtubeVideoId}/maxresdefault.jpg`}
                 alt={tr('Application Working')}
+                onLoad={(e) => {
+                  // YouTube returns a 120x90 grey placeholder when maxresdefault does not exist
+                  if (e.currentTarget.naturalWidth <= 120) {
+                    if (!e.currentTarget.dataset.fallbackStep) {
+                      e.currentTarget.dataset.fallbackStep = 'sd';
+                      e.currentTarget.src = `https://i.ytimg.com/vi/${youtubeVideoId}/sddefault.jpg`;
+                    } else if (e.currentTarget.dataset.fallbackStep === 'sd') {
+                      e.currentTarget.dataset.fallbackStep = 'hq';
+                      e.currentTarget.src = `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`;
+                    }
+                  }
+                }}
+                onError={(e) => {
+                  if (!e.currentTarget.dataset.fallbackStep) {
+                    e.currentTarget.dataset.fallbackStep = 'sd';
+                    e.currentTarget.src = `https://i.ytimg.com/vi/${youtubeVideoId}/sddefault.jpg`;
+                  } else if (e.currentTarget.dataset.fallbackStep === 'sd') {
+                    e.currentTarget.dataset.fallbackStep = 'hq';
+                    e.currentTarget.src = `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`;
+                  }
+                }}
                 style={{
                   width: '100%',
                   height: '100%',
@@ -595,13 +615,11 @@ export const TermsAndConditionsPage: React.FC<{ onBack?: () => void }> = ({ onBa
   );
 };
 
-export const PrivacyPolicyPage: React.FC = () => {
+export const PrivacyPolicyPage: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const { tr } = useLanguage();
   const { currentUser, company } = useStore();
 
   const cleanUserName = currentUser?.fullName?.trim() || 'Valued Member';
-  const initial = cleanUserName[0].toUpperCase();
-  const browserUrl = `${apiClient.baseUrl}/privacy-policy?user=${encodeURIComponent(cleanUserName)}`;
 
   const rawPolicy = (company.privacyPolicy || '').trim();
   const sanitizedPolicy =
@@ -609,222 +627,63 @@ export const PrivacyPolicyPage: React.FC = () => {
       ? rawPolicy.replaceAll(company.companyName, 'Namo Matrimony')
       : rawPolicy;
 
-  const fallbackSections: { heading: string | null; lines: string[] }[] = [
-    {
-      heading: '1. Information We Collect',
-      lines: [
-        'Namo Matrimony collects personal, family, educational, career, and contact details that you provide during registration and profile updates.',
-      ],
-    },
-    {
-      heading: '2. How We Use Your Information',
-      lines: [
-        'Your profile information and biodata are used solely to facilitate genuine matrimonial matchmaking within the community. We do not sell or share your personal data with third-party advertisers.',
-      ],
-    },
-    {
-      heading: '3. Data Protection & Contact',
-      lines: [
-        'For any account updates, deletion requests, or privacy questions, please contact the Namo Matrimony admin team listed on the Info page.',
-      ],
-    },
-  ];
-
-  const parsedSections: { heading: string | null; lines: string[] }[] = sanitizedPolicy
-    ? sanitizedPolicy
-        .split('\n\n')
-        .map((b) => b.trim())
-        .filter(Boolean)
-        .map((block) => {
-          const lines = block
-            .split('\n')
-            .map((l) => l.trim())
-            .filter(Boolean);
-          if (lines.length === 0) return null;
-          if (lines[0].startsWith('Privacy Policy') && lines.length === 1) return null;
-          const isNumbered = /^\d+\.\s+/.test(lines[0]) && lines.length > 1;
-          return isNumbered
-            ? { heading: lines[0], lines: lines.slice(1) }
-            : { heading: null, lines };
-        })
-        .filter((s): s is { heading: string | null; lines: string[] } => s !== null)
-    : fallbackSections;
-
   return (
-    <div
-      style={{
-        maxWidth: 760,
-        margin: '0 auto',
-        background: '#FFFFFF',
-        borderRadius: 16,
-        border: '1px solid #DADCE0',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Top Bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '14px 20px',
-          borderBottom: '1px solid #DADCE0',
-          background: '#FFFFFF',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span
-            style={{
-              width: 9,
-              height: 9,
-              borderRadius: '50%',
-              background: '#1A73E8',
-              display: 'inline-block',
-            }}
-          />
-          <span
-            style={{
-              fontSize: 17,
-              fontWeight: 600,
-              color: '#202124',
-              letterSpacing: -0.2,
-            }}
-          >
-            Namo Matrimony
-          </span>
+    <div style={{ maxWidth: 760, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {onBack && (
+        <div>
+          <button type="button" className="btn btn-outline" onClick={onBack} style={{ padding: '8px 14px' }}>
+            <ArrowLeft size={16} />
+            <span>{tr('Back')}</span>
+          </button>
         </div>
-        <a
-          href={browserUrl}
-          target="_blank"
-          rel="noreferrer"
-          title={tr('Open in Browser')}
-          aria-label={tr('Open in Browser')}
-          style={{
-            color: '#1A73E8',
-            display: 'inline-flex',
-            alignItems: 'center',
-            padding: 4,
-            textDecoration: 'none',
-          }}
-        >
-          <ExternalLink size={18} />
-        </a>
-      </div>
-
-      {/* Google-style Hero Header */}
+      )}
       <div
         style={{
-          background: '#F8F9FA',
-          padding: '24px 20px',
-          borderBottom: '1px solid #DADCE0',
+          background: '#ffffff',
+          borderRadius: 18,
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
+          overflow: 'hidden',
         }}
       >
         <div
           style={{
-            display: 'inline-flex',
+            background: '#E0F2FE',
+            padding: '14px 18px',
+            display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            padding: '5px 14px 5px 6px',
-            background: '#FFFFFF',
-            borderRadius: 999,
-            border: '1px solid #DADCE0',
-            marginBottom: 18,
+            gap: 10,
           }}
         >
-          <span
-            style={{
-              width: 26,
-              height: 26,
-              borderRadius: '50%',
-              background: '#1A73E8',
-              color: '#FFFFFF',
-              fontSize: 12,
-              fontWeight: 600,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {initial}
-          </span>
-          <span style={{ fontSize: 13, color: '#5F6368' }}>
-            Prepared for <strong style={{ color: '#202124', fontWeight: 600 }}>{cleanUserName}</strong>
+          <Shield size={18} color="#0284C7" />
+          <span style={{ fontSize: 16, fontWeight: 800, color: '#0F172A' }}>
+            {tr('Privacy Policy')}
           </span>
         </div>
-
         <div
           style={{
-            color: '#1A73E8',
-            fontSize: 11.5,
-            fontWeight: 700,
-            letterSpacing: 0.8,
-            marginBottom: 6,
+            padding: 18,
+            fontSize: 14,
+            lineHeight: 1.7,
+            color: '#334155',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
           }}
         >
-          PRIVACY &amp; TERMS
-        </div>
-
-        <h2
-          style={{
-            margin: 0,
-            color: '#202124',
-            fontSize: 28,
-            fontWeight: 500,
-            letterSpacing: -0.5,
-          }}
-        >
-          {tr('Privacy Policy')}
-        </h2>
-
-        <p
-          style={{
-            margin: '10px 0 0',
-            color: '#5F6368',
-            fontSize: 14.5,
-            lineHeight: 1.55,
-          }}
-        >
-          When you use Namo Matrimony, you&apos;re trusting us with your information. We understand this is a big responsibility and work hard to protect your data.
-        </p>
-      </div>
-
-      {/* Policy Sections */}
-      <div style={{ padding: '8px 20px 32px' }}>
-        {parsedSections.map((sec, idx) => (
-          <div
-            key={idx}
-            style={{
-              padding: '18px 0',
-              borderBottom: idx < parsedSections.length - 1 ? '1px solid #DADCE0' : 'none',
-            }}
-          >
-            {sec.heading && (
-              <h3
-                style={{
-                  margin: '0 0 8px',
-                  fontSize: 17,
-                  fontWeight: 600,
-                  color: '#202124',
-                }}
-              >
-                {sec.heading}
-              </h3>
-            )}
-            {sec.lines.map((line, li) => (
-              <p
-                key={li}
-                style={{
-                  margin: li === 0 ? 0 : '8px 0 0',
-                  fontSize: 14.5,
-                  lineHeight: 1.6,
-                  color: '#3C4043',
-                }}
-              >
-                {line}
-              </p>
-            ))}
+          <div style={{ fontSize: 13.5, color: '#475569' }}>
+            Prepared for <strong style={{ color: '#0F172A' }}>{cleanUserName}</strong>
           </div>
-        ))}
+          {sanitizedPolicy ? (
+            <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              {sanitizedPolicy}
+            </div>
+          ) : (
+            <div>
+              {tr('Your profile information and biodata are used solely to facilitate genuine matrimonial matchmaking within the community. We do not sell or share your personal data with third-party advertisers.')}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

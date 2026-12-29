@@ -293,7 +293,7 @@ const AppContent: React.FC = () => {
       ) : activeTab === 'terms' ? (
         <TermsAndConditionsPage onBack={() => setActiveTab('info')} />
       ) : (
-        <PrivacyPolicyPage />
+        <PrivacyPolicyPage onBack={() => setActiveTab('info')} />
       )}
 
       {toast && <div className="toast">{toast}</div>}
