@@ -11,6 +11,7 @@ import type {
 } from '../types/models';
 import { safeMediaUrl } from '../components/Common';
 import { apiClient } from './apiClient';
+import { evictCachedImages } from './imageCache';
 
 export interface AdvertisementItem {
   id: number;
@@ -747,7 +748,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const refreshMe = useCallback(async () => {
     const resp = await apiClient.get<Record<string, unknown>>('/api/profiles/me');
-    setCurrentUser(profileFromJson(resp));
+    const fresh = profileFromJson(resp);
+    setCurrentUser(fresh);
+    return fresh;
   }, []);
 
   const uploadPhoto = useCallback(
@@ -759,7 +762,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         blob,
         filename
       );
-      await refreshMe();
+      const fresh = await refreshMe();
+      await evictCachedImages([
+        ...fresh.photos,
+        ...(fresh.thumbnailPhotos ?? []),
+      ]);
     },
     [currentUser, refreshMe]
   );
@@ -769,13 +776,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!currentUser) return;
       const imageId = currentUser.photoIds[index];
       if (!imageId) return;
+      const oldUrls = [
+        currentUser.photos[index],
+        currentUser.thumbnailPhotos?.[index],
+      ];
       await apiClient.uploadImage(
         'PUT',
         `/api/profiles/${currentUser.backendId}/images/${imageId}`,
         blob,
         filename
       );
-      await refreshMe();
+      await evictCachedImages(oldUrls);
+      const fresh = await refreshMe();
+      await evictCachedImages([
+        fresh.photos[index],
+        fresh.thumbnailPhotos?.[index],
+      ]);
     },
     [currentUser, refreshMe]
   );
@@ -789,7 +805,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         blob,
         filename
       );
-      await refreshMe();
+      const fresh = await refreshMe();
+      await evictCachedImages([fresh.kundliUrl, fresh.kundliThumbUrl]);
     },
     [currentUser, refreshMe]
   );
@@ -797,6 +814,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const replaceKundli = useCallback(
     async (blob: Blob, filename: string) => {
       if (!currentUser) return;
+      const oldUrls = [currentUser.kundliUrl, currentUser.kundliThumbUrl];
       if (currentUser.kundliImageId) {
         await apiClient.uploadImage(
           'PUT',
@@ -812,7 +830,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
           filename
         );
       }
-      await refreshMe();
+      await evictCachedImages(oldUrls);
+      const fresh = await refreshMe();
+      await evictCachedImages([fresh.kundliUrl, fresh.kundliThumbUrl]);
     },
     [currentUser, refreshMe]
   );
@@ -822,9 +842,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!currentUser) return;
       const imageId = currentUser.photoIds[index];
       if (!imageId) return;
+      const oldUrls = [
+        currentUser.photos[index],
+        currentUser.thumbnailPhotos?.[index],
+      ];
       await apiClient.del(
         `/api/profiles/${currentUser.backendId}/images/${imageId}`
       );
+      await evictCachedImages(oldUrls);
       await refreshMe();
     },
     [currentUser, refreshMe]

@@ -53,3 +53,55 @@ export async function precacheAdImages(urls: string[]): Promise<void> {
     // Ignore Cache Storage access errors (e.g. private browsing restrictions)
   }
 }
+
+/**
+ * Evict specific image URLs (and their thumbnail/transformed variants) from
+ * the Service Worker Cache Storage and browser HTTP cache after an upload,
+ * replace, or delete so the updated image appears immediately.
+ */
+export async function evictCachedImages(
+  urls: (string | null | undefined)[]
+): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const cleanUrls = urls
+    .map((u) => (u ?? '').trim())
+    .filter((u) => u.length > 0 && !u.startsWith('data:') && !u.startsWith('blob:'));
+  if (cleanUrls.length === 0) return;
+
+  const targetPaths = new Set<string>();
+  for (const rawUrl of cleanUrls) {
+    try {
+      const parsed = new URL(rawUrl, window.location.origin);
+      targetPaths.add(`${parsed.origin}${parsed.pathname}`);
+    } catch {
+      targetPaths.add(rawUrl);
+    }
+  }
+
+  if ('caches' in window) {
+    try {
+      const cache = await window.caches.open(IMAGE_CACHE_NAME);
+      const keys = await cache.keys();
+      await Promise.all(
+        keys.map(async (req) => {
+          try {
+            const reqUrl = new URL(req.url);
+            if (targetPaths.has(`${reqUrl.origin}${reqUrl.pathname}`)) {
+              await cache.delete(req);
+            }
+          } catch {
+            // Ignore malformed cache keys
+          }
+        })
+      );
+    } catch {
+      // Ignore Cache Storage access errors
+    }
+  }
+
+  await Promise.all(
+    cleanUrls.map((rawUrl) =>
+      fetch(rawUrl, { mode: 'no-cors', cache: 'reload' }).catch(() => {})
+    )
+  );
+}

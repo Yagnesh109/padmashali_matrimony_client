@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   Edit3,
   FileCheck2,
+  Info,
   Lock,
   Plus,
   RotateCw,
@@ -694,6 +695,23 @@ export const MyProfilePage: React.FC<{
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 8,
+          color: '#64748B',
+          fontSize: 13,
+          lineHeight: 1.45,
+          padding: '2px 2px',
+        }}
+      >
+        <Info size={16} color="#94A3B8" style={{ marginTop: 2, flexShrink: 0 }} />
+        <span>
+          {tr('Keep your profile details correct and updated so others see the right information about you.')}
+        </span>
+      </div>
 
       {/* Profile Header Card */}
       <div className="card profile-header-card">

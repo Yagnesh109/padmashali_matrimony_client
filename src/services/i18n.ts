@@ -94,6 +94,8 @@ const MR_DICT: Record<string, string> = {
   'Profiles shared by our team will appear here.': 'आमच्या टीमने शेअर केलेली प्रोफाइल्स येथे दिसतील.',
   'This member expressed interest in your profile and asked our team to share their details with you.':
     'या सदस्याने तुमच्या प्रोफाइलमध्ये रस दाखवला आहे आणि आमच्या टीमला त्यांची माहिती तुमच्याशी शेअर करण्याची विनंती केली आहे.',
+  'Keep your profile details correct and updated so others see the right information about you.':
+    'तुमची प्रोफाइल माहिती बरोबर आणि अपडेटेड ठेवा जेणेकरून इतरांना तुमच्याबद्दल योग्य माहिती दिसेल.',
   'Kundli': 'कुंडली',
   'Kundli Image': 'कुंडली फोटो',
   'Optional': 'पर्यायी',
