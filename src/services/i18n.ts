@@ -90,6 +90,8 @@ const MR_DICT: Record<string, string> = {
     'तुमची सबस्क्रिप्शन संपल्यास, कृपया ऍडमिनशी संपर्क साधा आणि सबस्क्रिप्शन नूतनीकरणासाठी रक्कम भरा.',
   'Admin Shared': 'ऍडमिनने शेअर केलेले',
   'No profiles shared by admin yet.': 'ऍडमिनने अद्याप कोणतीही प्रोफाइल शेअर केलेली नाही.',
+  'No profiles shared yet': 'अद्याप कोणतीही प्रोफाइल शेअर केलेली नाही',
+  'Profiles shared by our team will appear here.': 'आमच्या टीमने शेअर केलेली प्रोफाइल्स येथे दिसतील.',
   'This member expressed interest in your profile and asked our team to share their details with you.':
     'या सदस्याने तुमच्या प्रोफाइलमध्ये रस दाखवला आहे आणि आमच्या टीमला त्यांची माहिती तुमच्याशी शेअर करण्याची विनंती केली आहे.',
   'Kundli': 'कुंडली',
