@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Info, Search } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
 import { matchesProfileSearch } from '../services/search';
@@ -56,6 +56,27 @@ export const AdminSharedPage: React.FC<{
           ))}
         </div>
       )}
+
+      <div
+        className="card"
+        style={{
+          padding: '12px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          background: '#F0F9FF',
+          border: '1px solid #BAE6FD',
+          color: '#0C4A6E',
+          fontSize: 13.5,
+          fontWeight: 500,
+          lineHeight: 1.45,
+        }}
+      >
+        <Info size={18} color="#0284C7" style={{ flexShrink: 0 }} />
+        <span>
+          {tr('This member expressed interest in your profile and asked our team to share their details with you.')}
+        </span>
+      </div>
     </div>
   );
 };
