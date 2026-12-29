@@ -11,6 +11,7 @@ export const PaymentPage: React.FC<{
 
   const isActive = subscription.status === 'ACTIVE';
   const isExpiringSoon = subscription.status === 'EXPIRING_SOON';
+  const isExpired = subscription.status === 'EXPIRED';
   const progress =
     subscription.status !== 'EXPIRED'
       ? Math.max(
@@ -73,13 +74,78 @@ export const PaymentPage: React.FC<{
             }}
           />
         </div>
+      </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: '#475569', fontWeight: 600 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <Calendar size={14} />
-            {subscription.startDate}
-          </span>
-          <span>{subscription.expiryDate}</span>
+      {/* Start Date & Expiry Date Strip */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+        <div
+          className="card"
+          style={{
+            padding: '14px 16px',
+            border: '1px solid #BAE6FD',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 11,
+              background: '#E0F2FE',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#0284C7',
+              flexShrink: 0,
+            }}
+          >
+            <Calendar size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64748B' }}>
+              {tr('Start Date')}
+            </div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+              {subscription.startDate}
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="card"
+          style={{
+            padding: '14px 16px',
+            border: '1px solid #BAE6FD',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 11,
+              background: isExpired ? '#FEE2E2' : '#E0F2FE',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: isExpired ? '#DC2626' : '#0284C7',
+              flexShrink: 0,
+            }}
+          >
+            <Calendar size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64748B' }}>
+              {tr('Expiry Date')}
+            </div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginTop: 2 }}>
+              {subscription.expiryDate}
+            </div>
+          </div>
         </div>
       </div>
 
