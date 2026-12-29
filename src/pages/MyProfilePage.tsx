@@ -64,25 +64,33 @@ const ProfileBlock: React.FC<{
 }> = ({ title, rows }) => {
   const { tr } = useLanguage();
   return (
-    <div className="card" style={{ overflow: 'hidden' }}>
+    <div
+      className="card"
+      style={{
+        overflow: 'hidden',
+        border: '1px solid #BAE6FD',
+        boxShadow: '0 2px 10px rgba(2, 132, 199, 0.05)',
+      }}
+    >
       <div
         style={{
-          padding: '12px 16px',
-          background: 'rgba(224, 242, 254, 0.55)',
+          padding: '12px 18px',
+          background: 'linear-gradient(90deg, rgba(224, 242, 254, 0.75) 0%, rgba(240, 249, 255, 0.9) 100%)',
           borderBottom: '1px solid #BAE6FD',
           fontWeight: 800,
-          fontSize: 13.5,
+          fontSize: 13,
+          letterSpacing: '0.45px',
           color: '#0C4A6E',
         }}
       >
         {tr(title).toUpperCase()}
       </div>
-      <div style={{ padding: '4px 16px' }}>
+      <div style={{ padding: '4px 18px 8px' }}>
         {rows.map(([k, v], i) => (
           <React.Fragment key={k}>
             {i > 0 && <hr className="dashed-divider" />}
-            <div style={{ display: 'flex', gap: 12, padding: '11px 0', fontSize: 13.5 }}>
-              <div style={{ flex: 2, color: '#64748B' }}>{tr(k)}</div>
+            <div style={{ display: 'flex', gap: 12, padding: '10px 0', fontSize: 13.5, alignItems: 'baseline' }}>
+              <div style={{ flex: 2, color: '#64748B', fontWeight: 500 }}>{tr(k)}</div>
               <div style={{ flex: 3, fontWeight: 700, color: '#0F172A', wordBreak: 'break-word' }}>
                 {v.trim() || '—'}
               </div>
@@ -714,17 +722,24 @@ export const MyProfilePage: React.FC<{
       </div>
 
       {/* Profile Header Card */}
-      <div className="card profile-header-card">
+      <div
+        className="card profile-header-card"
+        style={{
+          background: 'linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%)',
+          border: '1px solid #BAE6FD',
+          boxShadow: '0 4px 14px rgba(2, 132, 199, 0.08)',
+        }}
+      >
         <div className="profile-header-info">
-          <h2 className="profile-header-title">{p.fullName}</h2>
+          <h2 className="profile-header-title" style={{ color: '#0C4A6E' }}>{p.fullName}</h2>
           <div className="profile-header-meta">
             <span
               style={{
                 display: 'inline-block',
-                padding: '2px 8px',
+                padding: '2px 10px',
                 borderRadius: 999,
                 border: '1.5px solid #0284C7',
-                backgroundColor: '#F0F9FF',
+                backgroundColor: '#FFFFFF',
                 color: '#0369A1',
                 fontSize: 12,
                 fontWeight: 800,
@@ -733,10 +748,15 @@ export const MyProfilePage: React.FC<{
             >
               {p.uniqueId || '—'}
             </span>
-            {p.city ? <span>• {p.city}</span> : null}
+            {p.city ? <span style={{ fontWeight: 500 }}>• {p.city}</span> : null}
           </div>
         </div>
-        <button type="button" className="btn btn-primary profile-header-edit-btn" onClick={openEdit}>
+        <button
+          type="button"
+          className="btn btn-primary profile-header-edit-btn"
+          onClick={openEdit}
+          style={{ borderRadius: 12, padding: '10px 16px' }}
+        >
           <Edit3 size={16} />
           <span>{tr('Edit Profile')}</span>
         </button>
@@ -744,13 +764,13 @@ export const MyProfilePage: React.FC<{
 
       {/* Separate Biodata & Kundli Sections */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
-        <div className="card" style={{ padding: 16 }}>
+        <div className="card" style={{ padding: 16, border: '1px solid #E2E8F0', boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 700, fontSize: 16 }}>{tr('Biodata')}</span>
+              <span style={{ fontWeight: 800, fontSize: 15.5, color: '#0C4A6E' }}>{tr('Biodata')}</span>
               <span
                 style={{
-                  padding: '2px 8px',
+                  padding: '2px 9px',
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 700,
@@ -766,7 +786,7 @@ export const MyProfilePage: React.FC<{
               className="btn btn-outline"
               disabled={busy}
               onClick={() => triggerPick(hasBiodata ? 'replace' : 'upload', 0)}
-              style={{ padding: '6px 12px', fontSize: 13 }}
+              style={{ padding: '6px 12px', fontSize: 13, borderRadius: 10 }}
             >
               <Upload size={15} />
               <span>{hasBiodata ? tr('Replace') : tr('Upload')}</span>
@@ -785,17 +805,17 @@ export const MyProfilePage: React.FC<{
               alignItems: 'center',
               gap: 14,
               padding: 12,
-              borderRadius: 12,
-              background: hasBiodata ? '#F4FAFF' : '#F8FAFC',
+              borderRadius: 14,
+              background: hasBiodata ? '#F0F9FF' : '#F8FAFC',
               border: hasBiodata ? '1px solid #BAE6FD' : '1.5px dashed #CBD5E1',
               cursor: 'pointer',
             }}
           >
             <div
               style={{
-                width: 64,
-                height: 84,
-                borderRadius: 8,
+                width: 60,
+                height: 78,
+                borderRadius: 10,
                 background: hasBiodata ? '#DCFCE7' : '#FFFFFF',
                 border: hasBiodata ? '1px solid #86EFAC' : '1.5px dashed #CBD5E1',
                 display: 'flex',
@@ -805,9 +825,9 @@ export const MyProfilePage: React.FC<{
               }}
             >
               {hasBiodata ? (
-                <FileCheck2 size={28} color="#16A34A" />
+                <FileCheck2 size={26} color="#16A34A" />
               ) : (
-                <Upload size={24} color="#94A3B8" />
+                <Upload size={22} color="#94A3B8" />
               )}
             </div>
             <div>
@@ -821,15 +841,15 @@ export const MyProfilePage: React.FC<{
           </div>
         </div>
 
-        <div className="card" style={{ padding: 16 }}>
+        <div className="card" style={{ padding: 16, border: '1px solid #E2E8F0', boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 700, fontSize: 16 }}>
-                {tr('Kundli')} <span style={{ fontSize: 12.5, fontWeight: 500, color: '#64748B' }}>({tr('Optional')})</span>
+              <span style={{ fontWeight: 800, fontSize: 15.5, color: '#0C4A6E' }}>
+                {tr('Kundli')} <span style={{ fontSize: 12, fontWeight: 500, color: '#64748B' }}>({tr('Optional')})</span>
               </span>
               <span
                 style={{
-                  padding: '2px 8px',
+                  padding: '2px 9px',
                   borderRadius: 999,
                   fontSize: 11,
                   fontWeight: 700,
@@ -845,7 +865,7 @@ export const MyProfilePage: React.FC<{
               className="btn btn-outline"
               disabled={busy}
               onClick={() => triggerPick(hasKundli ? 'replace' : 'upload', -1)}
-              style={{ padding: '6px 12px', fontSize: 13 }}
+              style={{ padding: '6px 12px', fontSize: 13, borderRadius: 10 }}
             >
               <Upload size={15} />
               <span>{hasKundli ? tr('Replace') : tr('Upload')}</span>
@@ -864,17 +884,17 @@ export const MyProfilePage: React.FC<{
               alignItems: 'center',
               gap: 14,
               padding: 12,
-              borderRadius: 12,
-              background: hasKundli ? '#F4FAFF' : '#F8FAFC',
+              borderRadius: 14,
+              background: hasKundli ? '#F0F9FF' : '#F8FAFC',
               border: hasKundli ? '1px solid #BAE6FD' : '1.5px dashed #CBD5E1',
               cursor: 'pointer',
             }}
           >
             <div
               style={{
-                width: 64,
-                height: 84,
-                borderRadius: 8,
+                width: 60,
+                height: 78,
+                borderRadius: 10,
                 background: hasKundli ? '#DCFCE7' : '#FFFFFF',
                 border: hasKundli ? '1px solid #86EFAC' : '1.5px dashed #CBD5E1',
                 display: 'flex',
@@ -884,9 +904,9 @@ export const MyProfilePage: React.FC<{
               }}
             >
               {hasKundli ? (
-                <FileCheck2 size={28} color="#16A34A" />
+                <FileCheck2 size={26} color="#16A34A" />
               ) : (
-                <Upload size={24} color="#94A3B8" />
+                <Upload size={22} color="#94A3B8" />
               )}
             </div>
             <div>
@@ -902,26 +922,31 @@ export const MyProfilePage: React.FC<{
       </div>
 
       {/* Personal Photos Section (up to 3) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        className="card"
+        style={{
+          padding: 16,
+          border: '1px solid #E2E8F0',
+          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontWeight: 700, fontSize: 16, color: '#0F172A' }}>
-            {tr('My Photo Gallery')} ({personalPhotos.length}/3)
+          <span style={{ fontWeight: 800, fontSize: 15.5, color: '#0C4A6E' }}>
+            {tr('My Photo Gallery')} <span style={{ fontSize: 13, fontWeight: 600, color: '#64748B' }}>({personalPhotos.length}/3)</span>
           </span>
           {p.photos.length < 4 && (
             <button
               type="button"
               disabled={busy}
               onClick={() => triggerPick('upload', p.photos.length)}
+              className="btn btn-outline"
               style={{
-                background: 'none',
-                border: 0,
-                cursor: 'pointer',
-                color: '#0284C7',
-                fontWeight: 700,
-                fontSize: 13.5,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
+                padding: '6px 12px',
+                fontSize: 13,
+                borderRadius: 10,
               }}
             >
               <Upload size={15} />
@@ -930,7 +955,7 @@ export const MyProfilePage: React.FC<{
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 12 }}>
           {[0, 1, 2].map((slotIdx) => {
             const url = personalPhotos[slotIdx];
             const label = slotIdx === 0 ? 'Profile Image' : 'Personal Image';
@@ -939,7 +964,7 @@ export const MyProfilePage: React.FC<{
                 <div
                   key={`empty-${slotIdx}`}
                   style={{
-                    borderRadius: 12,
+                    borderRadius: 14,
                     border: '1px solid #E2E8F0',
                     background: '#ffffff',
                     overflow: 'hidden',
@@ -949,12 +974,12 @@ export const MyProfilePage: React.FC<{
                 >
                   <div
                     style={{
-                      padding: '6px 8px',
+                      padding: '7px 8px',
                       textAlign: 'center',
                       fontSize: 12,
                       fontWeight: 700,
-                      color: '#0284C7',
-                      background: '#F8FAFC',
+                      color: '#0369A1',
+                      background: '#F0F9FF',
                       borderBottom: '1px solid #E2E8F0',
                     }}
                   >
@@ -968,7 +993,7 @@ export const MyProfilePage: React.FC<{
                       flex: 1,
                       minHeight: 150,
                       margin: 10,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       border: '1.5px dashed #BAE6FD',
                       background: '#F4FAFF',
                       color: '#0284C7',
@@ -996,8 +1021,9 @@ export const MyProfilePage: React.FC<{
               <div
                 key={url}
                 style={{
-                  borderRadius: 12,
+                  borderRadius: 14,
                   border: `1.5px solid ${isPrimary ? '#0284C7' : '#E2E8F0'}`,
+                  boxShadow: isPrimary ? '0 4px 12px rgba(2, 132, 199, 0.12)' : 'none',
                   overflow: 'hidden',
                   background: '#fff',
                   display: 'flex',
@@ -1006,12 +1032,12 @@ export const MyProfilePage: React.FC<{
               >
                 <div
                   style={{
-                    padding: '6px 8px',
+                    padding: '7px 8px',
                     textAlign: 'center',
                     fontSize: 12,
                     fontWeight: 700,
-                    color: '#0284C7',
-                    background: '#F8FAFC',
+                    color: '#0369A1',
+                    background: isPrimary ? '#E0F2FE' : '#F8FAFC',
                     borderBottom: '1px solid #E2E8F0',
                   }}
                 >

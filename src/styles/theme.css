@@ -59,7 +59,20 @@ textarea {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-page);
+  position: relative;
+  background: transparent;
+}
+
+.app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(186, 230, 253, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(224, 242, 254, 0.7) 0%, transparent 50%),
+    linear-gradient(180deg, #f4faff 0%, #eaf5ff 100%);
 }
 
 .topbar {

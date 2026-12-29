@@ -119,6 +119,7 @@ const MR_DICT: Record<string, string> = {
   'Accept Request?': 'विनंती स्वीकारायची का?',
   'Reject Request?': 'विनंती नाकारायची का?',
   'View Profile': 'प्रोफाइल पहा',
+  'View': 'पहा',
   'Unable to load data': 'डेटा लोड होऊ शकला नाही',
   'Your Subscription is Expired': 'तुमची सदस्यता कालबाह्य झाली आहे',
   'Please renew your subscription to view full details and send requests.':

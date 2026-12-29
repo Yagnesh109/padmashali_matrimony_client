@@ -4,6 +4,7 @@ import {
   Bell,
   CheckCheck,
   ExternalLink,
+  Eye,
   FileText,
   Globe,
   Mail,
@@ -109,7 +110,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
   onOpenTerms,
 }) => {
   const { tr } = useLanguage();
-  const { company, currentUser } = useStore();
+  const { company } = useStore();
 
   const contactName = company.companyName || 'Venkatesh Donta';
   const contactPhone = company.phone || '9028724449';
@@ -124,56 +125,73 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
     : '';
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* Namo Matrimony Contact Card */}
+    <div style={{ maxWidth: 720, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* Namo Matrimony Hero & Contact Card */}
       <div
+        className="card"
         style={{
-          background: '#ffffff',
-          borderRadius: 18,
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
+          border: '1px solid #BAE6FD',
+          boxShadow: '0 4px 16px rgba(2, 132, 199, 0.08)',
           overflow: 'hidden',
         }}
       >
         <div
           style={{
-            background: '#E0F2FE',
-            padding: '14px 18px',
+            background: 'linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 100%)',
+            borderBottom: '1px solid #BAE6FD',
+            padding: '16px 20px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 12,
           }}
         >
-          <span style={{ fontSize: 16.5, fontWeight: 800, color: '#0F172A' }}>
-            {tr('Namo Matrimony')}
-          </span>
+          <div>
+            <div style={{ fontSize: 17, fontWeight: 800, color: '#0C4A6E', lineHeight: 1.2 }}>
+              {tr('Namo Matrimony')}
+            </div>
+            <div style={{ fontSize: 12, color: '#0369A1', fontWeight: 600, marginTop: 2 }}>
+              {contactAddress}
+            </div>
+          </div>
           <span
             style={{
-              background: '#ffffff',
-              borderRadius: 20,
+              background: '#FFFFFF',
+              borderRadius: 999,
               border: '1px solid #BAE6FD',
-              padding: '3px 10px',
-              fontSize: 11,
-              fontWeight: 600,
+              padding: '4px 11px',
+              fontSize: 11.5,
+              fontWeight: 700,
               color: '#0284C7',
+              flexShrink: 0,
             }}
           >
             v1.0.0
           </span>
         </div>
 
-        <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {adminContacts.map((admin, idx) => (
             <React.Fragment key={`${admin.name}-${admin.phone}-${idx}`}>
-              {idx > 0 && <div style={{ height: 1, background: '#E2E8F0' }} />}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              {idx > 0 && <hr className="dashed-divider" />}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  flexWrap: 'wrap',
+                  padding: '4px 0',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                   <div
                     style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 10,
-                      background: '#E0F2FE',
+                      width: 40,
+                      height: 40,
+                      borderRadius: 12,
+                      background: '#F0F9FF',
+                      border: '1px solid #BAE6FD',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -181,32 +199,19 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
                       flexShrink: 0,
                     }}
                   >
-                    <Mail size={18} />
+                    <Phone size={17} />
                   </div>
-                  <div>
-                    <div style={{ fontSize: 12, color: '#64748B' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
                       {adminContacts.length > 1 ? `${tr('Admin')} ${idx + 1}` : tr('Name')}
                     </div>
-                    <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0F172A' }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>
                       {admin.name || '—'}
                     </div>
                     {admin.phone && (
-                      <a
-                        href={`tel:${admin.phone.trim()}`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          marginTop: 4,
-                          fontSize: 14,
-                          fontWeight: 700,
-                          color: '#0284C7',
-                          textDecoration: 'none',
-                        }}
-                      >
-                        <Phone size={15} color="#0284C7" />
-                        <span>{admin.phone}</span>
-                      </a>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0284C7', marginTop: 1 }}>
+                        {admin.phone}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -214,15 +219,12 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
                   <a
                     href={`tel:${admin.phone.trim()}`}
                     aria-label={`Call ${admin.name || admin.phone}`}
+                    className="btn btn-outline"
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: 34,
-                      height: 34,
-                      borderRadius: 10,
-                      background: '#E0F2FE',
-                      color: '#0284C7',
+                      width: 38,
+                      height: 38,
+                      padding: 0,
+                      borderRadius: 999,
                       textDecoration: 'none',
                       flexShrink: 0,
                     }}
@@ -234,15 +236,16 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
             </React.Fragment>
           ))}
 
-          <div style={{ height: 1, background: '#E2E8F0' }} />
+          <hr className="dashed-divider" />
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 0' }}>
             <div
               style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: '#E0F2FE',
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                background: '#F0F9FF',
+                border: '1px solid #BAE6FD',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -253,123 +256,138 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
               <MapPin size={18} />
             </div>
             <div>
-              <div style={{ fontSize: 12, color: '#64748B' }}>{tr('Address')}</div>
+              <div style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>{tr('Address')}</div>
               <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0F172A' }}>{contactAddress}</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Terms & Conditions Card */}
-      <button
-        type="button"
-        onClick={onOpenTerms}
-        style={{
-          width: '100%',
-          background: '#ffffff',
-          borderRadius: 18,
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
-          padding: '14px 18px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          cursor: onOpenTerms ? 'pointer' : 'default',
-          textAlign: 'left',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: '#E0F2FE',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#0284C7',
-              flexShrink: 0,
-            }}
-          >
-            <FileText size={18} />
-          </div>
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>
-              {tr('Terms & Conditions')}
+      {/* Terms & Privacy 2-Column Grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+        <button
+          type="button"
+          onClick={onOpenTerms}
+          className="card"
+          style={{
+            width: '100%',
+            border: '1px solid #BAE6FD',
+            boxShadow: '0 2px 10px rgba(2, 132, 199, 0.05)',
+            padding: 16,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            justifyContent: 'space-between',
+            gap: 14,
+            cursor: onOpenTerms ? 'pointer' : 'default',
+            textAlign: 'left',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 11,
+                background: '#E0F2FE',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0284C7',
+              }}
+            >
+              <FileText size={18} />
             </div>
-            <div style={{ fontSize: 12.5, color: '#0284C7', marginTop: 2 }}>
-              {tr('View Terms & Conditions')}
-            </div>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 12,
+                fontWeight: 700,
+                color: '#0284C7',
+              }}
+            >
+              <Eye size={14} />
+              <span>{tr('View')}</span>
+            </span>
           </div>
-        </div>
-        <ExternalLink size={16} color="#0284C7" />
-      </button>
+          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', lineHeight: 1.3 }}>
+            {tr('Terms & Conditions')}
+          </div>
+        </button>
 
-      {/* Privacy Policy Card */}
-      <button
-        type="button"
-        onClick={onOpenPrivacy}
-        style={{
-          width: '100%',
-          background: '#ffffff',
-          borderRadius: 18,
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
-          padding: '14px 18px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          cursor: onOpenPrivacy ? 'pointer' : 'default',
-          textAlign: 'left',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
-              background: '#E0F2FE',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#0284C7',
-              flexShrink: 0,
-            }}
-          >
-            <Shield size={18} />
-          </div>
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>
-              {tr('Privacy Policy')}
+        <button
+          type="button"
+          onClick={onOpenPrivacy}
+          className="card"
+          style={{
+            width: '100%',
+            border: '1px solid #BAE6FD',
+            boxShadow: '0 2px 10px rgba(2, 132, 199, 0.05)',
+            padding: 16,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            justifyContent: 'space-between',
+            gap: 14,
+            cursor: onOpenPrivacy ? 'pointer' : 'default',
+            textAlign: 'left',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 11,
+                background: '#E0F2FE',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0284C7',
+              }}
+            >
+              <Shield size={18} />
             </div>
-            <div style={{ fontSize: 12.5, color: '#0284C7', marginTop: 2 }}>
-              {tr('View Privacy Policy for')} {currentUser?.fullName || tr('Member')}
-            </div>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 12,
+                fontWeight: 700,
+                color: '#0284C7',
+              }}
+            >
+              <Eye size={14} />
+              <span>{tr('View')}</span>
+            </span>
           </div>
-        </div>
-        <ExternalLink size={16} color="#0284C7" />
-      </button>
+          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', lineHeight: 1.3 }}>
+            {tr('Privacy Policy')}
+          </div>
+        </button>
+      </div>
 
       {youtubeVideoId && (
         <a
           href={youtubeWatchUrl}
           target="_blank"
           rel="noopener noreferrer"
+          className="card"
           style={{
             display: 'block',
             textDecoration: 'none',
-            background: '#ffffff',
-            borderRadius: 18,
-            border: '1px solid #E2E8F0',
-            boxShadow: '0 4px 12px rgba(2, 132, 199, 0.05)',
+            border: '1px solid #BAE6FD',
+            boxShadow: '0 4px 14px rgba(2, 132, 199, 0.06)',
             overflow: 'hidden',
           }}
         >
           <div
             style={{
-              background: '#E0F2FE',
+              background: 'linear-gradient(135deg, #E0F2FE 0%, #F0F9FF 100%)',
+              borderBottom: '1px solid #BAE6FD',
               padding: '13px 18px',
               display: 'flex',
               alignItems: 'center',
@@ -377,7 +395,7 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
               gap: 10,
             }}
           >
-            <span style={{ fontSize: 16, fontWeight: 800, color: '#0F172A' }}>
+            <span style={{ fontSize: 15.5, fontWeight: 800, color: '#0C4A6E' }}>
               {tr('Application Working')}
             </span>
             <span
@@ -385,10 +403,10 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                background: '#ffffff',
-                borderRadius: 20,
+                background: '#FFFFFF',
+                borderRadius: 999,
                 border: '1px solid #BAE6FD',
-                padding: '3px 10px',
+                padding: '4px 11px',
                 fontSize: 11.5,
                 fontWeight: 700,
                 color: '#0284C7',
@@ -452,37 +470,39 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
 
       {/* Made with Bitnology */}
       <div
+        className="card"
         style={{
-          marginTop: 8,
+          padding: '16px 20px',
+          border: '1px solid #E2E8F0',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           color: '#64748B',
           fontSize: 12.5,
         }}
       >
-        <span>{tr('Made with')}</span>
+        <span style={{ fontWeight: 500 }}>{tr('Made with')}</span>
         <img
           src="/images/bitnology_logo.png"
           alt="Bitnology"
-          style={{ height: 28, objectFit: 'contain' }}
+          style={{ height: 42, objectFit: 'contain' }}
         />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 10, justifyContent: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 6, justifyContent: 'center' }}>
           <a
             href="mailto:bitnology01@gmail.com"
             title="bitnology01@gmail.com"
             aria-label="Email Bitnology"
+            className="btn btn-outline"
             style={{
-              color: '#0284C7',
+              width: 40,
+              height: 40,
+              padding: 0,
+              borderRadius: 999,
               textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 4,
             }}
           >
-            <Mail size={22} />
+            <Mail size={18} />
           </a>
           <a
             href={company.bitnologyUrl?.trim() || 'https://bitnology.in'}
@@ -490,16 +510,16 @@ export const InfoPage: React.FC<{ onOpenPrivacy?: () => void; onOpenTerms?: () =
             rel="noreferrer"
             title={company.bitnologyUrl?.trim() || 'https://bitnology.in'}
             aria-label="Bitnology Website"
+            className="btn btn-outline"
             style={{
-              color: '#0284C7',
+              width: 40,
+              height: 40,
+              padding: 0,
+              borderRadius: 999,
               textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 4,
             }}
           >
-            <Globe size={22} />
+            <Globe size={18} />
           </a>
         </div>
       </div>
