@@ -27,11 +27,22 @@ export interface SharedProfileMeta {
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
 }
 
+export type VisitorGenderFilter = 'ALL' | 'BRIDE' | 'GROOM';
+
+export interface VisitorCounts {
+  total: number;
+  brides: number;
+  grooms: number;
+}
+
 interface StoreState {
   role: UserRole | null;
   currentUser: ProfileModel | null;
   grooms: ProfileModel[];
   brides: ProfileModel[];
+  visitorProfiles: ProfileModel[];
+  visitorGenderFilter: VisitorGenderFilter;
+  visitorCounts: VisitorCounts;
   sharedProfiles: ProfileModel[];
   sharedProfileResponses: Record<number, SharedProfileMeta>;
   advertisements: AdvertisementItem[];
@@ -48,7 +59,8 @@ interface StoreState {
   setBrowseScrollY: (y: number) => void;
   lastError: string | null;
   loadAll: (role: UserRole) => Promise<void>;
-  loadBrowsePage: (pageIndex: number, searchQuery?: string) => Promise<void>;
+  loadBrowsePage: (pageIndex: number, searchQuery?: string, genderOverride?: VisitorGenderFilter) => Promise<void>;
+  setVisitorGenderFilter: (filter: VisitorGenderFilter) => void;
   sendMatchRequest: (groomId: number) => Promise<void>;
   respondMatchRequest: (requestId: number, action: 'ACCEPT' | 'REJECT') => Promise<void>;
   respondSharedProfile: (shareId: number, status: 'ACCEPTED' | 'REJECTED') => Promise<void>;
@@ -235,6 +247,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   const [currentUser, setCurrentUser] = useState<ProfileModel | null>(null);
   const [grooms, setGrooms] = useState<ProfileModel[]>([]);
   const [brides, setBrides] = useState<ProfileModel[]>([]);
+  const [visitorProfiles, setVisitorProfiles] = useState<ProfileModel[]>([]);
+  const [visitorGenderFilter, setVisitorGenderFilterState] = useState<VisitorGenderFilter>('ALL');
+  const [visitorCounts, setVisitorCounts] = useState<VisitorCounts>({ total: 0, brides: 0, grooms: 0 });
   const [sharedProfiles, setSharedProfiles] = useState<ProfileModel[]>([]);
   const [sharedProfileResponses, setSharedProfileResponses] = useState<Record<number, SharedProfileMeta>>({});
   const [requests, setRequests] = useState<MatchRequestModel[]>([]);
@@ -288,9 +303,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       userRole: UserRole,
       pageIndex: number,
       q: string,
-      gen: number
+      gen: number,
+      genderFilter: VisitorGenderFilter = 'ALL'
     ): Promise<{ items: ProfileModel[]; total: number } | null> => {
-      const cacheKey = `${userRole}:${q}:${pageIndex}`;
+      const genderKey = userRole === 'VISITOR' ? `:${genderFilter}` : '';
+      const cacheKey = `${userRole}${genderKey}:${q}:${pageIndex}`;
       const cached = browseCacheRef.current.get(cacheKey);
       if (cached) return Promise.resolve(cached);
 
@@ -298,7 +315,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       if (existing) return existing;
 
       const endpoint =
-        userRole === 'BRIDE' ? '/api/bride/grooms' : '/api/groom/brides';
+        userRole === 'VISITOR'
+          ? '/api/visitor/profiles'
+          : userRole === 'BRIDE'
+            ? '/api/bride/grooms'
+            : '/api/groom/brides';
       const controller = new AbortController();
       if (pageIndex === 0) {
         browseAbortRef.current?.abort();
@@ -311,6 +332,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
             limit: BROWSE_PAGE_SIZE,
             skip: pageIndex * BROWSE_PAGE_SIZE,
             search: q || undefined,
+            gender:
+              userRole === 'VISITOR' && genderFilter !== 'ALL'
+                ? genderFilter
+                : undefined,
           },
           controller.signal
         )
@@ -342,17 +367,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
       currentPage: number,
       total: number,
       q: string,
-      gen: number
+      gen: number,
+      genderFilter: VisitorGenderFilter = 'ALL'
     ) => {
       const nextPage = currentPage + 1;
       if (nextPage * BROWSE_PAGE_SIZE >= total) return;
-      const cacheKey = `${userRole}:${q}:${nextPage}`;
+      const genderKey = userRole === 'VISITOR' ? `:${genderFilter}` : '';
+      const cacheKey = `${userRole}${genderKey}:${q}:${nextPage}`;
       if (browseCacheRef.current.has(cacheKey)) {
         const cached = browseCacheRef.current.get(cacheKey);
         if (cached) preloadCardThumbnails(cached.items);
         return;
       }
-      void fetchBrowseSlice(userRole, nextPage, q, gen)
+      void fetchBrowseSlice(userRole, nextPage, q, gen, genderFilter)
         .then((res) => {
           if (res && gen === browseGenRef.current) {
             preloadCardThumbnails(res.items);
@@ -378,6 +405,107 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setBrowseScrollY(0);
 
     try {
+      if (userRole === 'VISITOR') {
+        const [countsRes, profilesRes, compRes, legalRes, adsRes] =
+          await Promise.all([
+            apiClient
+              .get<{ total?: number; brides?: number; grooms?: number }>(
+                '/api/visitor/counts'
+              )
+              .catch(() => ({ total: 0, brides: 0, grooms: 0 })),
+            apiClient
+              .getWithTotal<Record<string, unknown>[]>('/api/visitor/profiles', {
+                limit: BROWSE_PAGE_SIZE,
+                skip: 0,
+              })
+              .catch(() => ({ data: [] as Record<string, unknown>[], total: 0 })),
+            apiClient
+              .get<Record<string, unknown>>('/api/company-details')
+              .catch(() => ({} as Record<string, unknown>)),
+            apiClient.getPublicLegal().catch(() => ({} as Record<string, unknown>)),
+            apiClient
+              .get<Record<string, unknown>[]>('/api/advertisements')
+              .catch(() => [] as Record<string, unknown>[]),
+          ]);
+
+        if (gen !== browseGenRef.current) return;
+
+        setCurrentUser(null);
+        setGrooms([]);
+        setBrides([]);
+        setSharedProfiles([]);
+        setSharedProfileResponses({});
+        setRequests([]);
+        setNotifications([]);
+        setSubscription(DEFAULT_SUBSCRIPTION);
+        setVisitorGenderFilterState('ALL');
+
+        const counts: VisitorCounts = {
+          total: Number(countsRes?.total || 0),
+          brides: Number(countsRes?.brides || 0),
+          grooms: Number(countsRes?.grooms || 0),
+        };
+        setVisitorCounts(counts);
+
+        const adsList = Array.isArray(adsRes) ? adsRes : [];
+        setAdvertisements(
+          adsList
+            .map((item) => {
+              const imageUrl = String(item.image_url || '').trim();
+              const thumbnailUrl = String(item.thumbnail_url || imageUrl).trim();
+              return {
+                id: Number(item.id || 0),
+                title: String(item.title || '').trim(),
+                imageUrl,
+                thumbnailUrl,
+              };
+            })
+            .filter((a) => a.imageUrl.length > 0)
+        );
+
+        const legalComp = (legalRes.company as Record<string, unknown> | undefined) || {};
+        const comp = Object.keys(compRes).length > 0 ? compRes : legalComp;
+        const links = (legalRes.app_links as Record<string, unknown> | undefined) || {};
+        setCompany({
+          companyName: String(comp.company_name || legalComp.company_name || 'Namo Matrimony'),
+          phone: String(comp.contact_phone || legalComp.contact_phone || ''),
+          address: String(comp.address || legalComp.address || ''),
+          email: String(comp.contact_email || legalComp.contact_email || ''),
+          upiId: String(comp.upi_id || legalComp.upi_id || ''),
+          bitnologyUrl: String(comp.bitnology_website_url || legalComp.bitnology_website_url || links.bitnology_website_url || ''),
+          appDownloadLink: String(links.app_download_link || 'https://padmashalimatrimony.in/app'),
+          applicationWorkingVideoUrl: String(
+            comp.application_working_video_url || legalComp.application_working_video_url || ''
+          ).trim(),
+          termsAndConditions: String(
+            comp.terms_and_conditions || legalComp.terms_and_conditions || legalRes.terms_and_conditions || ''
+          ),
+          privacyPolicy: String(
+            comp.privacy_policy || legalComp.privacy_policy || legalRes.privacy_policy || ''
+          ),
+          signatureUrl: String(comp.digital_signature_url || legalComp.digital_signature_url || ''),
+          adminContacts: Array.isArray(comp.admin_contacts)
+            ? (comp.admin_contacts as Record<string, unknown>[])
+                .map((a) => ({
+                  name: String(a?.name || '').trim(),
+                  phone: String(a?.phone || '').trim(),
+                }))
+                .filter((a) => a.name.length > 0 || a.phone.length > 0)
+                .slice(0, 4)
+            : [],
+        });
+
+        const paged = profilesRes as { data: Record<string, unknown>[]; total: number | null };
+        const rawList = Array.isArray(paged?.data) ? paged.data : [];
+        const total = paged?.total ?? rawList.length;
+        const mapped = rawList.map((e) => profileFromJson(e));
+        setVisitorProfiles(mapped);
+        setBrowseTotalCount(total);
+        browseCacheRef.current.set(`VISITOR:ALL::0`, { items: mapped, total });
+        prefetchNextPage('VISITOR', 0, total, '', gen, 'ALL');
+        return;
+      }
+
       const [meRes, subsRes, notifsRes, compRes, legalRes, roleRes1, roleRes2, sharedRes, adsRes] =
         await Promise.all([
           apiClient.get<Record<string, unknown>>('/api/profiles/me'),
@@ -654,41 +782,53 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const loadBrowsePage = useCallback(
-    async (pageIndex: number, searchQuery?: string) => {
+    async (
+      pageIndex: number,
+      searchQuery?: string,
+      genderOverride?: VisitorGenderFilter
+    ) => {
       if (!role) return;
       const safePage = Math.max(0, pageIndex);
       const isNewSearch =
         searchQuery !== undefined && searchQuery.trim() !== browseSearch;
+      const activeGender = genderOverride ?? visitorGenderFilter;
+      const isNewGender =
+        role === 'VISITOR' &&
+        genderOverride !== undefined &&
+        genderOverride !== visitorGenderFilter;
       const q = (searchQuery ?? browseSearch).trim();
 
-      if (isNewSearch) {
+      if (isNewSearch || isNewGender) {
         browseGenRef.current += 1;
         setBrowseSearch(q);
       }
       const gen = browseGenRef.current;
-      const cacheKey = `${role}:${q}:${safePage}`;
+      const genderKey = role === 'VISITOR' ? `:${activeGender}` : '';
+      const cacheKey = `${role}${genderKey}:${q}:${safePage}`;
 
       const cached = browseCacheRef.current.get(cacheKey);
       if (cached) {
-        if (role === 'BRIDE') setGrooms(cached.items);
+        if (role === 'VISITOR') setVisitorProfiles(cached.items);
+        else if (role === 'BRIDE') setGrooms(cached.items);
         else setBrides(cached.items);
         setBrowsePage(safePage);
         setBrowseTotalCount(cached.total);
         setBrowseSearch(q);
-        prefetchNextPage(role, safePage, cached.total, q, gen);
+        prefetchNextPage(role, safePage, cached.total, q, gen, activeGender);
         return;
       }
 
       setIsLoadingBrowsePage(true);
       try {
-        const res = await fetchBrowseSlice(role, safePage, q, gen);
+        const res = await fetchBrowseSlice(role, safePage, q, gen, activeGender);
         if (!res || gen !== browseGenRef.current) return;
-        if (role === 'BRIDE') setGrooms(res.items);
+        if (role === 'VISITOR') setVisitorProfiles(res.items);
+        else if (role === 'BRIDE') setGrooms(res.items);
         else setBrides(res.items);
         setBrowsePage(safePage);
         setBrowseTotalCount(res.total);
         setBrowseSearch(q);
-        prefetchNextPage(role, safePage, res.total, q, gen);
+        prefetchNextPage(role, safePage, res.total, q, gen, activeGender);
       } catch {
         // Ignore aborted or failed search requests without crashing UI
       } finally {
@@ -697,7 +837,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       }
     },
-    [role, browseSearch, fetchBrowseSlice, prefetchNextPage]
+    [role, browseSearch, fetchBrowseSlice, prefetchNextPage, visitorGenderFilter]
+  );
+
+  const setVisitorGenderFilter = useCallback(
+    (filter: VisitorGenderFilter) => {
+      setVisitorGenderFilterState(filter);
+      void loadBrowsePage(0, browseSearch, filter);
+    },
+    [browseSearch, loadBrowsePage]
   );
 
   const sendMatchRequest = useCallback(
@@ -891,6 +1039,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
     setCurrentUser(null);
     setGrooms([]);
     setBrides([]);
+    setVisitorProfiles([]);
+    setVisitorGenderFilterState('ALL');
+    setVisitorCounts({ total: 0, brides: 0, grooms: 0 });
     setSharedProfiles([]);
     setSharedProfileResponses({});
     browseGenRef.current += 1;
@@ -917,6 +1068,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         currentUser,
         grooms,
         brides,
+        visitorProfiles,
+        visitorGenderFilter,
+        visitorCounts,
         sharedProfiles,
         sharedProfileResponses,
         advertisements,
@@ -934,6 +1088,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         lastError,
         loadAll,
         loadBrowsePage,
+        setVisitorGenderFilter,
         sendMatchRequest,
         respondMatchRequest,
         respondSharedProfile,

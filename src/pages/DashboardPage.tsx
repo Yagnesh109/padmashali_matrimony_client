@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { ProfileModel } from '../types/models';
 import { useLanguage } from '../services/i18n';
+import type { VisitorGenderFilter } from '../services/store';
 import { BROWSE_PAGE_SIZE, useStore } from '../services/store';
 import { ProfileCard, safeMediaUrl } from '../components/Common';
 
@@ -368,6 +369,10 @@ export const DashboardPage: React.FC<{
     role,
     grooms,
     brides,
+    visitorProfiles,
+    visitorGenderFilter,
+    visitorCounts,
+    setVisitorGenderFilter,
     advertisements,
     subscription,
     browsePage,
@@ -399,8 +404,9 @@ export const DashboardPage: React.FC<{
     return () => window.clearTimeout(timer);
   }, [search, browseSearch, loadBrowsePage]);
 
+  const isVisitor = role === 'VISITOR';
   const isBride = role === 'BRIDE';
-  const browsePool = isBride ? grooms : brides;
+  const browsePool = isVisitor ? visitorProfiles : isBride ? grooms : brides;
 
   const filteredProfiles = useMemo(() => {
     return browsePool.map((p) => ({
@@ -408,9 +414,43 @@ export const DashboardPage: React.FC<{
     }));
   }, [browsePool]);
 
+  const visitorFilterCards: {
+    id: VisitorGenderFilter;
+    label: string;
+    count: number;
+    accent: string;
+    bg: string;
+    border: string;
+  }[] = [
+    {
+      id: 'ALL',
+      label: tr('Total Profiles'),
+      count: visitorCounts.total,
+      accent: '#0C4A6E',
+      bg: '#E0F2FE',
+      border: '#38BDF8',
+    },
+    {
+      id: 'BRIDE',
+      label: tr('Brides'),
+      count: visitorCounts.brides,
+      accent: '#9D174D',
+      bg: '#FCE7F3',
+      border: '#F472B6',
+    },
+    {
+      id: 'GROOM',
+      label: tr('Grooms'),
+      count: visitorCounts.grooms,
+      accent: '#1E40AF',
+      bg: '#DBEAFE',
+      border: '#60A5FA',
+    },
+  ];
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {subscription.status === 'EXPIRED' && (
+      {!isVisitor && subscription.status === 'EXPIRED' && (
         <div
           style={{
             padding: '12px 16px',
@@ -427,9 +467,73 @@ export const DashboardPage: React.FC<{
       )}
 
       <>
+          {isVisitor && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: 10,
+              }}
+            >
+              {visitorFilterCards.map((card) => {
+                const active = visitorGenderFilter === card.id;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => setVisitorGenderFilter(card.id)}
+                    style={{
+                      textAlign: 'left',
+                      padding: '12px 14px',
+                      borderRadius: 14,
+                      background: active ? card.bg : '#ffffff',
+                      border: active
+                        ? `2px solid ${card.border}`
+                        : '1px solid #E2E8F0',
+                      cursor: 'pointer',
+                      boxShadow: active
+                        ? '0 4px 12px rgba(2, 132, 199, 0.12)'
+                        : '0 1px 4px rgba(15, 23, 42, 0.04)',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: active ? card.accent : '#64748B',
+                      }}
+                    >
+                      {card.label}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 4,
+                        fontSize: 22,
+                        fontWeight: 800,
+                        color: active ? card.accent : '#0F172A',
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      {card.count}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0C4A6E' }}>
-              {isBride ? tr('Available Grooms') : tr('Available Brides')}
+              {isVisitor
+                ? visitorGenderFilter === 'BRIDE'
+                  ? tr('Available Brides')
+                  : visitorGenderFilter === 'GROOM'
+                    ? tr('Available Grooms')
+                    : tr('All Profiles')
+                : isBride
+                  ? tr('Available Grooms')
+                  : tr('Available Brides')}
             </h2>
 
             <div style={{ display: 'flex', gap: 8, flex: '1 1 280px', maxWidth: 440 }}>
@@ -459,9 +563,11 @@ export const DashboardPage: React.FC<{
               alt: a.title || `Advertisement #${idx + 1}`,
             }))}
             emptyMessage={
-              isBride
-                ? 'No groom profiles match your search.'
-                : 'No bride profiles match your search.'
+              isVisitor
+                ? 'No profiles match your search.'
+                : isBride
+                  ? 'No groom profiles match your search.'
+                  : 'No bride profiles match your search.'
             }
             onSelect={(p) => {
               setBrowseScrollY(window.scrollY);

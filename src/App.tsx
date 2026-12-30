@@ -22,6 +22,7 @@ type AuthStage = 'BOOT' | 'LOGIN' | 'CONSENT' | 'READY';
 
 const AppContent: React.FC = () => {
   const {
+    role,
     currentUser,
     isLoading,
     lastError,
@@ -29,6 +30,7 @@ const AppContent: React.FC = () => {
     clearAll,
     grooms,
     brides,
+    visitorProfiles,
     sharedProfiles,
     requests,
   } = useStore();
@@ -157,6 +159,7 @@ const AppContent: React.FC = () => {
         : undefined) ||
       grooms.find((g) => g.backendId === selectedProfileId) ||
       brides.find((b) => b.backendId === selectedProfileId) ||
+      visitorProfiles.find((v) => v.backendId === selectedProfileId) ||
       sharedProfiles.find((s) => s.backendId === selectedProfileId) ||
       requests.find((r) => r.profile.backendId === selectedProfileId)?.profile ||
       null;
@@ -172,7 +175,7 @@ const AppContent: React.FC = () => {
       }}
       onLogout={handleLogout}
     >
-      {isLoading && !currentUser ? (
+      {isLoading && !currentUser && role !== 'VISITOR' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <style>{`@keyframes skPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }`}</style>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
@@ -234,7 +237,7 @@ const AppContent: React.FC = () => {
             ))}
           </div>
         </div>
-      ) : lastError && !currentUser ? (
+      ) : lastError && !currentUser && visitorProfiles.length === 0 ? (
         <div className="card" style={{ padding: 32, textAlign: 'center' }}>
           <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 8 }}>
             Unable to load data
@@ -265,7 +268,7 @@ const AppContent: React.FC = () => {
             setSelectedFromShared(false);
           }}
         />
-      ) : activeTab === 'dashboard' ? (
+      ) : role === 'VISITOR' || activeTab === 'dashboard' ? (
         <DashboardPage
           onSelectProfile={(p) => {
             setSelectedFromShared(false);

@@ -32,23 +32,26 @@ export const AppShell: React.FC<{
   children: React.ReactNode;
 }> = ({ activeTab, onTabChange, onLogout, children }) => {
   const { lang, setLang, tr } = useLanguage();
-  const { currentUser, notifications, isLoading, loadAll } = useStore();
+  const { role, currentUser, notifications, isLoading, loadAll } = useStore();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const isVisitor = role === 'VISITOR';
   const unreadCount = notifications.filter((n) => !n.isRead).length;
-  const firstName = currentUser?.fullName?.split(' ')[0] || 'User';
+  const firstName = currentUser?.fullName?.split(' ')[0] || (isVisitor ? tr('Visitor') : 'User');
   const locationText = [currentUser?.city, currentUser?.state, currentUser?.country]
     .filter((v) => v && v.trim().length > 0)
     .join(', ');
 
-  const mainTabs: { id: NavTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: tr('Dashboard'), icon: <LayoutGrid size={18} /> },
-    { id: 'shared', label: tr('Admin Shared'), icon: <Share2 size={18} /> },
-    { id: 'profile', label: tr('Your Profile'), icon: <User size={18} /> },
-    { id: 'payment', label: tr('Subscription'), icon: <CreditCard size={18} /> },
-    { id: 'info', label: tr('Info'), icon: <Info size={18} /> },
-  ];
+  const mainTabs: { id: NavTab; label: string; icon: React.ReactNode }[] = isVisitor
+    ? [{ id: 'dashboard', label: tr('Dashboard'), icon: <LayoutGrid size={18} /> }]
+    : [
+        { id: 'dashboard', label: tr('Dashboard'), icon: <LayoutGrid size={18} /> },
+        { id: 'shared', label: tr('Admin Shared'), icon: <Share2 size={18} /> },
+        { id: 'profile', label: tr('Your Profile'), icon: <User size={18} /> },
+        { id: 'payment', label: tr('Subscription'), icon: <CreditCard size={18} /> },
+        { id: 'info', label: tr('Info'), icon: <Info size={18} /> },
+      ];
 
   const handleNav = (tab: NavTab) => {
     onTabChange(tab);
@@ -101,7 +104,7 @@ export const AppShell: React.FC<{
                 textOverflow: 'ellipsis',
               }}
             >
-              {tr('Hello')} {currentUser?.fullName || 'User'}
+              {tr('Hello')} {currentUser?.fullName || (isVisitor ? tr('Visitor') : 'User')}
             </span>
           </div>
 
@@ -127,6 +130,7 @@ export const AppShell: React.FC<{
               <RefreshCw size={19} className={isLoading ? 'spin' : undefined} />
             </button>
 
+            {!isVisitor && (
             <button
               type="button"
               title={tr('Notifications')}
@@ -169,6 +173,7 @@ export const AppShell: React.FC<{
                 </span>
               )}
             </button>
+            )}
           </div>
         </div>
       </header>
@@ -257,7 +262,7 @@ export const AppShell: React.FC<{
                   textAlign: 'center',
                 }}
               >
-                {currentUser?.fullName || 'Member'}
+                {currentUser?.fullName || (isVisitor ? tr('Visitor') : 'Member')}
               </div>
               {locationText && (
                 <div

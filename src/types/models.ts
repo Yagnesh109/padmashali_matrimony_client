@@ -1,4 +1,4 @@
-export type UserRole = 'BRIDE' | 'GROOM';
+export type UserRole = 'BRIDE' | 'GROOM' | 'VISITOR';
 
 export type RequestStatus =
   | 'ADMIN_PENDING'

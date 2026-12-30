@@ -166,9 +166,9 @@ class ClientApiClient {
     }
     const map = (await resp.json()) as Record<string, unknown>;
     const roleStr = String(map.role || '').toUpperCase();
-    if (roleStr !== 'BRIDE' && roleStr !== 'GROOM') {
+    if (roleStr !== 'BRIDE' && roleStr !== 'GROOM' && roleStr !== 'VISITOR') {
       throw new ApiException(
-        'Please use a Bride or Groom account to sign in.',
+        'Please use a Bride, Groom, or Visitor account to sign in.',
         403
       );
     }
@@ -202,7 +202,7 @@ class ClientApiClient {
         if (resp.ok) {
           const map = (await resp.json()) as Record<string, unknown>;
           const roleStr = String(map.role || '').toUpperCase();
-          if (roleStr !== 'BRIDE' && roleStr !== 'GROOM') {
+          if (roleStr !== 'BRIDE' && roleStr !== 'GROOM' && roleStr !== 'VISITOR') {
             this.clearSession();
             return null;
           }
