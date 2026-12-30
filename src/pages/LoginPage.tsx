@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Calendar, Eye, EyeOff, User } from 'lucide-react';
+import { Calendar, Eye, EyeOff, Lock, Phone, User } from 'lucide-react';
 import { apiClient, ApiException } from '../services/apiClient';
 import { useLanguage } from '../services/i18n';
 import type { UserRole } from '../types/models';
@@ -8,6 +8,7 @@ export const LoginPage: React.FC<{
   onSuccess: (role: UserRole, requiresConsent: boolean) => void;
 }> = ({ onSuccess }) => {
   const { tr } = useLanguage();
+  const [visitorMode, setVisitorMode] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -53,6 +54,13 @@ export const LoginPage: React.FC<{
   const selectedFromListRef = useRef(false);
 
   useEffect(() => {
+    if (visitorMode) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setHasSearched(false);
+      setSearchingNames(false);
+      return;
+    }
     if (selectedFromListRef.current) {
       selectedFromListRef.current = false;
       return;
@@ -81,7 +89,7 @@ export const LoginPage: React.FC<{
       }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [username]);
+  }, [username, visitorMode]);
 
   const handleDatePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -95,7 +103,11 @@ export const LoginPage: React.FC<{
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
-      setError(tr('Please enter both full name (Fname Mname Lname) and birth date.'));
+      setError(
+        visitorMode
+          ? tr('Please enter both mobile number and password.')
+          : tr('Please enter both full name (Fname Mname Lname) and birth date.')
+      );
       return;
     }
     setError(null);
@@ -199,13 +211,23 @@ export const LoginPage: React.FC<{
           >
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ position: 'relative' }}>
-                <User
-                  size={19}
-                  color="#1B2778"
-                  style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
-                />
+                {visitorMode ? (
+                  <Phone
+                    size={19}
+                    color="#1B2778"
+                    style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                ) : (
+                  <User
+                    size={19}
+                    color="#1B2778"
+                    style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                )}
                 <input
-                  type="text"
+                  type={visitorMode ? 'tel' : 'text'}
+                  inputMode={visitorMode ? 'numeric' : undefined}
+                  maxLength={visitorMode ? 10 : undefined}
                   className="input-field"
                   style={{
                     paddingLeft: 42,
@@ -214,19 +236,29 @@ export const LoginPage: React.FC<{
                     background: '#FFFFFF',
                   }}
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(e) =>
+                    setUsername(
+                      visitorMode
+                        ? e.target.value.replace(/\D/g, '').slice(0, 10)
+                        : e.target.value
+                    )
+                  }
                   onFocus={() => {
-                    if (username.trim() && (suggestions.length > 0 || hasSearched)) {
+                    if (!visitorMode && username.trim() && (suggestions.length > 0 || hasSearched)) {
                       setShowSuggestions(true);
                     }
                   }}
                   onBlur={() => {
                     window.setTimeout(() => setShowSuggestions(false), 180);
                   }}
-                  placeholder={tr('Full Name (Fname Mname Lname)')}
+                  placeholder={
+                    visitorMode
+                      ? tr('Visitor Mobile Number')
+                      : tr('Full Name (Fname Mname Lname)')
+                  }
                   autoComplete="off"
                 />
-                {showSuggestions && username.trim() && (
+                {!visitorMode && showSuggestions && username.trim() && (
                   <div
                     style={{
                       position: 'absolute',
@@ -295,11 +327,19 @@ export const LoginPage: React.FC<{
               </div>
 
               <div style={{ position: 'relative' }}>
-                <Calendar
-                  size={19}
-                  color="#1B2778"
-                  style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
-                />
+                {visitorMode ? (
+                  <Lock
+                    size={19}
+                    color="#1B2778"
+                    style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                ) : (
+                  <Calendar
+                    size={19}
+                    color="#1B2778"
+                    style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+                  />
+                )}
                 <input
                   type={showPass ? 'text' : 'password'}
                   inputMode="numeric"
@@ -307,13 +347,17 @@ export const LoginPage: React.FC<{
                   className="input-field"
                   style={{
                     paddingLeft: 42,
-                    paddingRight: 78,
+                    paddingRight: visitorMode ? 42 : 78,
                     borderRadius: 14,
                     borderColor: '#DCE3F4',
                     background: '#FFFFFF',
                   }}
                   value={password}
                   onChange={(e) => {
+                    if (visitorMode) {
+                      setPassword(e.target.value.replace(/\D/g, '').slice(0, 10));
+                      return;
+                    }
                     const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
                     let formatted = digits;
                     if (digits.length > 4) {
@@ -323,57 +367,69 @@ export const LoginPage: React.FC<{
                     }
                     setPassword(formatted);
                   }}
-                  placeholder={tr('DD-MM-YYYY')}
+                  placeholder={visitorMode ? tr('Password (Mobile Number)') : tr('DD-MM-YYYY')}
                   autoComplete="current-password"
                 />
-                <input
-                  ref={dateInputRef}
-                  type="date"
-                  onChange={handleDatePick}
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    right: 42,
-                    top: '50%',
-                    width: 1,
-                    height: 1,
-                    opacity: 0,
-                    pointerEvents: 'none',
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const input = dateInputRef.current;
-                    if (!input) return;
-                    if (typeof input.showPicker === 'function') {
-                      input.showPicker();
-                    } else {
-                      input.click();
-                    }
-                  }}
-                  aria-label="Pick date"
-                  style={{
-                    position: 'absolute',
-                    right: 40,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 0,
-                    cursor: 'pointer',
-                    color: '#1B2778',
-                    padding: 4,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Calendar size={18} />
-                </button>
+                {!visitorMode && (
+                  <>
+                    <input
+                      ref={dateInputRef}
+                      type="date"
+                      onChange={handleDatePick}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        right: 42,
+                        top: '50%',
+                        width: 1,
+                        height: 1,
+                        opacity: 0,
+                        pointerEvents: 'none',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const input = dateInputRef.current;
+                        if (!input) return;
+                        if (typeof input.showPicker === 'function') {
+                          input.showPicker();
+                        } else {
+                          input.click();
+                        }
+                      }}
+                      aria-label="Pick date"
+                      style={{
+                        position: 'absolute',
+                        right: 40,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'none',
+                        border: 0,
+                        cursor: 'pointer',
+                        color: '#1B2778',
+                        padding: 4,
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Calendar size={18} />
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
-                  aria-label={showPass ? 'Hide date of birth' : 'Show date of birth'}
+                  aria-label={
+                    visitorMode
+                      ? showPass
+                        ? 'Hide password'
+                        : 'Show password'
+                      : showPass
+                        ? 'Hide date of birth'
+                        : 'Show date of birth'
+                  }
                   style={{
                     position: 'absolute',
                     right: 10,
@@ -429,9 +485,37 @@ export const LoginPage: React.FC<{
             </form>
           </div>
 
+          <div style={{ marginTop: 16, textAlign: 'center' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setVisitorMode((prev) => !prev);
+                setUsername('');
+                setPassword('');
+                setError(null);
+                setSuggestions([]);
+                setShowSuggestions(false);
+                setShowPass(false);
+              }}
+              style={{
+                background: 'none',
+                border: 0,
+                padding: '4px 8px',
+                fontSize: 13.5,
+                fontWeight: 700,
+                color: '#1B2778',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                textUnderlineOffset: 3,
+              }}
+            >
+              {visitorMode ? tr('Back to Bride / Groom Login') : tr('Are you a Visitor?')}
+            </button>
+          </div>
+
           <p
             style={{
-              marginTop: 18,
+              marginTop: 10,
               fontSize: 12.5,
               color: '#64748B',
               textAlign: 'center',
