@@ -73,26 +73,28 @@ export const AppShell: React.FC<{
           style={{ maxWidth: '100%', height: 56, padding: '0 14px' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, overflow: 'hidden' }}>
-            <button
-              type="button"
-              aria-label="Menu"
-              onClick={() => setDrawerOpen(true)}
-              style={{
-                width: 36,
-                height: 36,
-                flexShrink: 0,
-                borderRadius: 10,
-                border: 0,
-                background: 'transparent',
-                color: '#0C4A6E',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Menu size={21} />
-            </button>
+            {!isVisitor && (
+              <button
+                type="button"
+                aria-label="Menu"
+                onClick={() => setDrawerOpen(true)}
+                style={{
+                  width: 36,
+                  height: 36,
+                  flexShrink: 0,
+                  borderRadius: 10,
+                  border: 0,
+                  background: 'transparent',
+                  color: '#0C4A6E',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Menu size={21} />
+              </button>
+            )}
             <span
               className="font-display"
               style={{
@@ -104,7 +106,11 @@ export const AppShell: React.FC<{
                 textOverflow: 'ellipsis',
               }}
             >
-              {tr('Hello')} {currentUser?.fullName || (isVisitor ? tr('Visitor') : 'User')}
+              {isVisitor
+                ? lang === 'mr'
+                  ? 'नमस्कार'
+                  : 'Namaskar'
+                : `${tr('Hello')} ${currentUser?.fullName || 'User'}`}
             </span>
           </div>
 
@@ -112,7 +118,7 @@ export const AppShell: React.FC<{
             <button
               type="button"
               title={tr('Refresh')}
-              onClick={() => loadAll(currentUser?.role ?? 'BRIDE')}
+              onClick={() => loadAll(role ?? currentUser?.role ?? 'BRIDE')}
               disabled={isLoading}
               style={{
                 width: 36,
@@ -129,6 +135,51 @@ export const AppShell: React.FC<{
             >
               <RefreshCw size={19} className={isLoading ? 'spin' : undefined} />
             </button>
+
+            {isVisitor && (
+              <>
+                <button
+                  type="button"
+                  title={tr('Language')}
+                  aria-label={tr('Language')}
+                  onClick={() => setLang(lang === 'en' ? 'mr' : 'en')}
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    border: 0,
+                    background: 'transparent',
+                    color: '#0C4A6E',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Globe size={19} />
+                </button>
+                <button
+                  type="button"
+                  title={tr('Logout')}
+                  aria-label={tr('Logout')}
+                  onClick={() => setConfirmLogout(true)}
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    border: 0,
+                    background: 'transparent',
+                    color: '#DC2626',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <LogOut size={19} />
+                </button>
+              </>
+            )}
 
             {!isVisitor && (
             <button
@@ -178,7 +229,7 @@ export const AppShell: React.FC<{
         </div>
       </header>
 
-      {drawerOpen && (
+      {!isVisitor && drawerOpen && (
         <div
           onClick={() => setDrawerOpen(false)}
           style={{
