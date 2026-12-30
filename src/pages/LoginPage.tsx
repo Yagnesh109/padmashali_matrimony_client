@@ -521,7 +521,19 @@ export const LoginPage: React.FC<{
               textAlign: 'center',
             }}
           >
-            Need access? Contact support.
+            Need access? Contact{' '}
+            <a
+              href="tel:9820724449"
+              style={{
+                color: '#1B2778',
+                fontWeight: 700,
+                textDecoration: 'underline',
+                textUnderlineOffset: 2,
+              }}
+            >
+              support
+            </a>
+            .
           </p>
         </div>
       </div>
