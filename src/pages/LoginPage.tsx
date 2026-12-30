@@ -253,7 +253,7 @@ export const LoginPage: React.FC<{
                   }}
                   placeholder={
                     visitorMode
-                      ? tr('Visitor Mobile Number')
+                      ? tr('Username')
                       : tr('Full Name (Fname Mname Lname)')
                   }
                   autoComplete="off"
@@ -367,7 +367,7 @@ export const LoginPage: React.FC<{
                     }
                     setPassword(formatted);
                   }}
-                  placeholder={visitorMode ? tr('Password (Mobile Number)') : tr('DD-MM-YYYY')}
+                  placeholder={visitorMode ? tr('Password') : tr('DD-MM-YYYY')}
                   autoComplete="current-password"
                 />
                 {!visitorMode && (
