@@ -56,7 +56,7 @@ export const ProfileDetailPage: React.FC<{
   isSharedProfile?: boolean;
 }> = ({ profile, onBack, fullAccess = false, isSharedProfile = false }) => {
   const { tr } = useLanguage();
-  const { company, sharedProfileResponses, respondSharedProfile } = useStore();
+  const { role, company, sharedProfileResponses, respondSharedProfile } = useStore();
   const [gallery, setGallery] = useState<{ images: string[]; index: number; title: string } | null>(null);
   const [confirmAction, setConfirmAction] = useState<'ACCEPTED' | 'REJECTED' | null>(null);
   const [isSubmittingResponse, setIsSubmittingResponse] = useState(false);
@@ -334,7 +334,7 @@ export const ProfileDetailPage: React.FC<{
         />
       )}
 
-      {!fullAccess && (
+      {!fullAccess && role !== 'VISITOR' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div
             style={{
