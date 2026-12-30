@@ -476,32 +476,29 @@ export const DashboardPage: React.FC<{
               }}
             >
               {visitorFilterCards.map((card) => {
-                const active = visitorGenderFilter === card.id;
-                return (
-                  <button
-                    key={card.id}
-                    type="button"
-                    onClick={() => setVisitorGenderFilter(card.id)}
-                    style={{
-                      textAlign: 'left',
-                      padding: '12px 14px',
-                      borderRadius: 14,
-                      background: active ? card.bg : '#ffffff',
-                      border: active
-                        ? `2px solid ${card.border}`
-                        : '1px solid #E2E8F0',
-                      cursor: 'pointer',
-                      boxShadow: active
-                        ? '0 4px 12px rgba(2, 132, 199, 0.12)'
-                        : '0 1px 4px rgba(15, 23, 42, 0.04)',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
+                const isTotal = card.id === 'ALL';
+                const active = !isTotal && visitorGenderFilter === card.id;
+                const cardStyle: React.CSSProperties = {
+                  textAlign: 'left',
+                  padding: '12px 14px',
+                  borderRadius: 14,
+                  background: isTotal ? card.bg : active ? card.bg : '#ffffff',
+                  border: active
+                    ? `2px solid ${card.border}`
+                    : '1px solid #E2E8F0',
+                  cursor: isTotal ? 'default' : 'pointer',
+                  boxShadow: active
+                    ? '0 4px 12px rgba(2, 132, 199, 0.12)'
+                    : '0 1px 4px rgba(15, 23, 42, 0.04)',
+                  transition: 'all 0.15s ease',
+                };
+                const inner = (
+                  <>
                     <div
                       style={{
                         fontSize: 12,
                         fontWeight: 600,
-                        color: active ? card.accent : '#64748B',
+                        color: isTotal || active ? card.accent : '#64748B',
                       }}
                     >
                       {card.label}
@@ -511,12 +508,31 @@ export const DashboardPage: React.FC<{
                         marginTop: 4,
                         fontSize: 22,
                         fontWeight: 800,
-                        color: active ? card.accent : '#0F172A',
+                        color: isTotal || active ? card.accent : '#0F172A',
                         lineHeight: 1.1,
                       }}
                     >
                       {card.count}
                     </div>
+                  </>
+                );
+                if (isTotal) {
+                  return (
+                    <div key={card.id} style={cardStyle}>
+                      {inner}
+                    </div>
+                  );
+                }
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() =>
+                      setVisitorGenderFilter(active ? 'ALL' : card.id)
+                    }
+                    style={cardStyle}
+                  >
+                    {inner}
                   </button>
                 );
               })}
