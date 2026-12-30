@@ -49,6 +49,9 @@ const MR_DICT: Record<string, string> = {
   'Refunded': 'परत केलेले',
   'Bride': 'वधू',
   'Groom': 'वर',
+  'Brides': 'वधू',
+  'Grooms': 'वर',
+  'Total Profiles': 'एकूण प्रोफाइल्स',
 
   // Login & Consent
   'Username': 'युजरनेम',
@@ -59,6 +62,10 @@ const MR_DICT: Record<string, string> = {
   'Need access? Contact support.': 'मदतीसाठी संपर्क साधा.',
   'Please enter both username and password.':
     'कृपया युजरनेम आणि पासवर्ड दोन्ही टाका.',
+  'Please enter both mobile number and password.':
+    'कृपया मोबाईल नंबर आणि पासवर्ड दोन्ही टाका.',
+  'Are you a Visitor?': 'तुम्ही व्हिजिटर आहात का?',
+  'Back to Bride / Groom Login': 'वधू / वर लॉगिनवर परत जा',
   'Unique ID': 'युनिक आयडी',
   'Please enter both birth date and unique ID.':
     'कृपया जन्मतारीख आणि युनिक आयडी दोन्ही टाका.',
@@ -82,6 +89,7 @@ const MR_DICT: Record<string, string> = {
   'No pending requests yet.': 'अजून कोणत्याही प्रलंबित विनंत्या नाहीत.',
   'Added': 'जोडलेले',
   'All Profiles': 'सर्व प्रोफाइल्स',
+  'No profiles match your search.': 'तुमच्या शोधाशी जुळणारी कोणतीही प्रोफाइल नाही.',
   'Available Grooms': 'उपलब्ध वर',
   'Available Brides': 'उपलब्ध वधू',
   'Load More Brides': 'अधिक वधू पहा',
